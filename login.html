@@ -1,85 +1,166 @@
 <!DOCTYPE html>
-<html>
-    <head>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>Login page</title>
-        <script src="https://cdn.tailwindcss.com"></script>
-        <style>
-           /* password buton ka color white */
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Coded Clouds - Secure Gateway</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .tech-grid {
+            background-image: linear-gradient(rgba(0, 168, 232, 0.04) 1px, transparent 1px),
+                              linear-gradient(90deg, rgba(0, 168, 232, 0.04) 1px, transparent 1px);
+            background-size: 40px 40px;
+        }
+        @keyframes auraMovement {
+            0% { transform: translate(0px, 0px) scale(1); }
+            33% { transform: translate(40px, -60px) scale(1.15); }
+            66% { transform: translate(-30px, 30px) scale(0.9); }
+            100% { transform: translate(0px, 0px) scale(1); }
+        }
+        .animate-aura-1 { animation: auraMovement 15s infinite alternate ease-in-out; }
+        .animate-aura-2 { animation: auraMovement 20s infinite alternate-reverse ease-in-out; }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-6px); }
+            40%, 80% { transform: translateX(6px); }
+        }
+        .shake-effect { animation: shake 0.4s ease-in-out; }
         input[type="password"]::-ms-reveal,
-        input[type="password"]::-webkit-credentials-auto-fill-button {
+        input[type="credentials-auto-fill-button"] {
             filter: invert(1); 
         }
     </style>
-    </head>
-<body class="bg-[#05070b] text-white min-h-screen flex flex-col md:flex-row overflow-hidden">
+</head>
+<body class="bg-[#020617] text-slate-100 antialiased overflow-hidden min-h-screen relative flex items-center justify-center font-sans">
 
-   <div class="hidden md:flex md:w-1/2 relative items-center justify-center bg-[#06080c]">
-        <!-- vedio loop h or mute -->
-        <video autoplay loop muted playsinline class="absolute inset-0 w-full h-full object-cover opacity-60">
+        <div class="absolute inset-0 w-full h-full z-0 overflow-hidden">
+        <video autoplay loop muted playsinline class="w-full h-full object-cover opacity-20 mix-blend-screen">
             <source src="BG-tec.mp4" type="video/mp4">
         </video>
-        <!--logo or tagline h neechy -->
-        <div class="relative z-10 text-center px-4">
-            <img src="Logoo.png" alt="Logo" class="h-20 w-auto mx-auto mb-1 opacity-95">
-            <p class="text-[10px] text-slate-400 tracking-wider uppercase font-bold">YOUR CLOUD, OUR CODE</p>
+        <div class="absolute inset-0 tech-grid opacity-60"></div>
+        <div class="absolute top-1/4 left-1/4 w-[500px] h-[500px] bg-sky-500/10 rounded-full blur-[130px] animate-aura-1"></div>
+        <div class="absolute bottom-1/4 right-1/3 w-[600px] h-[600px] bg-blue-600/10 rounded-full blur-[160px] animate-aura-2"></div>
+        <div class="absolute inset-0 bg-gradient-to-t from-[#020617] via-transparent to-[#020617]/90"></div>
+    </div>
+
+        <div class="relative z-10 w-full max-w-[900px] px-8 grid grid-cols-1 md:grid-cols-2 gap-10 md:gap-16 items-center">
+        
+                <div class="flex flex-col items-center justify-center md:items-center text-center space-y-4 w-full">
+            <div class="relative group">
+                <div class="absolute -inset-2 bg-gradient-to-r from-sky-500 to-blue-600 rounded-full blur opacity-15 group-hover:opacity-30 transition duration-1000"></div>
+                <img src="Logo.png" alt="Logo" class="relative h-20 md:h-[95px] w-auto object-contain drop-shadow-[0_0_35px_rgba(0,168,232,0.3)] mx-auto">
+            </div>
+            
+            <div class="space-y-0.5 text-center w-full">
+                <p class="text-[9px] md:text-[10px] tracking-[0.25em] text-sky-400 font-bold uppercase leading-tight">
+                    Cloud Infrastructure Portal
+                </p>
+                <h1 class="text-[11px] md:text-[12px] font-normal text-slate-400 tracking-wider uppercase leading-tight">
+                    YOUR CLOUD, <span class="font-semibold text-white">OUR CODE</span>
+                </h1>
+            </div>
+        </div>
+
+                <div class="w-full flex justify-center md:justify-end">
+            <div id="loginCard" class="w-full max-w-[400px] bg-slate-950/45 backdrop-blur-2xl border border-slate-800/60 p-8 rounded-2xl shadow-[0_25px_60px_-15px_rgba(0,0,0,0.8)] relative overflow-hidden transition-all duration-300 group hover:border-slate-700/50">
+                
+                <div class="absolute top-0 left-0 right-0 h-[1.5px] bg-gradient-to-r from-transparent via-sky-500/50 to-transparent"></div>
+                <div class="absolute -top-12 -right-12 w-24 h-24 bg-sky-500/5 rounded-full blur-xl pointer-events-none"></div>
+
+                <div class="mb-8 relative">
+                    <h2 class="text-2xl font-bold tracking-tight text-white">Sign In</h2>
+                    <p id="cardSubtitle" class="text-xs text-slate-400 mt-1">Authorized access to central cloud ecosystem.</p>
+                </div>
+                
+                <form class="space-y-6">
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-400 mb-2 uppercase tracking-widest">Cloud Identity</label>
+                        <div class="relative">
+                            <input type="email" id="email" placeholder="name@codedclouds.com" required
+                                   class="w-full px-4 py-3.5 text-xs rounded-xl bg-slate-900/60 border border-slate-800/80 text-white focus:outline-none focus:border-sky-500 focus:ring-1 focus:ring-sky-500/20 focus:bg-slate-950/90 transition-all placeholder-slate-600">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-400 mb-2 uppercase tracking-widest">Access Token</label>
+                        <div class="relative">
+                            <input type="password" id="password" placeholder="••••••••" required
+                                   class="w-full px-4 py-3.5 text-xs rounded-xl bg-slate-900/60 border border-slate-800/80 text-white focus:outline-none focus:border-sky-500 focus:ring-1 focus:ring-sky-500/20 focus:bg-slate-950/90 transition-all placeholder-slate-600">
+                        </div>
+                    </div>
+                    
+                    <div class="pt-2">
+                        <button type="button" id="loginBtn" onclick="checkLogin(event)" class="w-full text-[12px] font-bold uppercase tracking-widest py-3.5 rounded-xl text-white bg-gradient-to-r from-sky-500 via-blue-600 to-indigo-600 hover:from-sky-400 hover:to-indigo-500 shadow-lg shadow-sky-500/15 hover:shadow-sky-500/20 transition-all active:scale-[0.98] flex items-center justify-center space-x-2 cursor-pointer border border-sky-400/20">
+                            <span id="btnText">Establish Connection</span>
+                            <svg id="spinner" class="hidden animate-spin h-3.5 w-3.5 text-white" fill="none" viewBox="0 0 24 24">
+                               <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                               <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                            </svg>
+                        </button>
+                    </div>
+                </form>
+            </div>
+            
         </div>
 
     </div>
-    </div>
 
-    <div class="w-full md:w-1/2 flex items-center justify-center p-12 sm:p-16 bg-[#090c14]">
+    <script>
+      function checkLogin(event) {
+        if (event) event.preventDefault(); 
         
-        <div class="w-full max-w-[380px]">
-            <h2 class="text-xl font-bold mb-6">Sign In</h2>
-            <!--form And  palceholders-->
-            <form style="margin-top: 20px;">
+        const card = document.getElementById('loginCard');
+        const spinner = document.getElementById('spinner');
+        const subtitle = document.getElementById('cardSubtitle');
+        const btnText = document.getElementById('btnText');
+        
+        const email = document.getElementById('email').value.trim();
+        const password = document.getElementById('password').value;
 
-    <div style="margin-bottom: 15px;">
-    <label class="block text-xs font-semibold text-slate-400 mb-2">Email Address</label>
-    <input type="email" id="email" placeholder="Enter Email Address" required
-           class="w-full px-3 py-2 text-xs rounded-lg bg-[#121622] border border-slate-850 text-white focus:outline-none">
-</div>
+        if (!email || !password) {
+          triggerShakeEffect();
+          alert("All fields are required!");
+          return false;
+        }
 
-<div style="margin-bottom: 20px;">
-    <label class="block text-xs font-semibold text-slate-400 mb-2">Password</label>
-    <input type="password" id="password" placeholder="Enter password" required
-           class="w-full px-3 py-2 text-xs rounded-lg bg-[#121622] border border-slate-850 text-white focus:outline-none">
-</div>
-    <!--Login button of   login page -->
-    <button onclick="checkLogin(event)" class="bg-[#00a8e8] text-white w-full py-2 rounded-lg font-semibold">
-    Login
-</button>
+        const roles = [
+            "admin@codedclouds.com", 
+            "hr@codedclouds.com", 
+            "designer@codedclouds.com", 
+            "developer@codedclouds.com", 
+            "marketing@codedclouds.com"
+        ];
 
-</form>
-            
-            </div>
+        if (roles.includes(email)) {
+            document.getElementById('loginBtn').disabled = true;
+            btnText.innerText = "Securing Shell...";
+            spinner.classList.remove('hidden');
+            subtitle.innerText = "Handshaking with database node...";
+            subtitle.classList.add('text-sky-400');
 
-    </div>
+            setTimeout(() => {
+                if (email === "admin@codedclouds.com") {
+                    window.location.assign("Admin.html");
+                } else if (email === "hr@codedclouds.com") {
+                    window.location.assign("hr.html");
+                } else if (email === "designer@codedclouds.com") {
+                    window.location.assign("designer.html");
+                } else if (email === "developer@codedclouds.com") {
+                    window.location.assign("developer.html");
+                } else if (email === "marketing@codedclouds.com") {
+                    window.location.assign("marketing.html");
+                }
+            }, 1200);
+        } else {
+            triggerShakeEffect();
+            alert("Access Denied: Invalid Authorized Identity!");
+        }
 
+        function triggerShakeEffect() {
+            card.classList.add('shake-effect', 'border-red-500/50');
+            setTimeout(() => card.classList.remove('shake-effect', 'border-red-500/50'), 400);
+        }
+      }
+    </script>
 </body>
-<script>
-  function checkLogin(event) {
-    // Page ko reload hone se rokne ke liye
-    event.preventDefault(); 
-    
-    const email = document.getElementById('email').value.trim();
-    const password = document.getElementById('password').value;
-
-    if (!email || !password) {
-      alert("All fields are required!");
-      return;
-    }
-
-    <!--Role k according access--->
-    switch (email) {
-  case "admin@codedclouds.com": window.location.href = "admin.html";break;
-  case "hr@codedclouds.com":window.location.href = "hr.html"; break;
-  case "designer@codedclouds.com":window.location.href = "designer.html";break; 
-  case "developer@codedclouds.com":window.location.href = "developer.html";break;
-  case "marketing@codedclouds.com":window.location.href = "marketing.html";break;
-  default: alert("Invalid Authorized User!");
-}
-  }
-</script>
+</html>
