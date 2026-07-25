@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Coded Clouds - Payroll System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #030712; }
+        ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 3px; }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-up { animation: fadeInUp 0.5s ease-out forwards; }
+
+        .table-row-hover {
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .table-row-hover:hover {
+            transform: translateY(-2px);
+            background-color: rgba(30, 41, 59, 0.4) !important;
+            box-shadow: 0 4px 12px -2px rgba(0, 0, 0, 0.5);
+        }
+
+        @media print {
+            body * { visibility: hidden; }
+            #printableSlip, #printableSlip * { visibility: visible; }
+            #printableSlip { position: absolute; left: 0; top: 0; width: 100%; color: black !important; background: white !important; }
+            .no-print { display: none !important; }
+        }
+    </style>
+</head>
+<body class="bg-[#030712] text-slate-100 font-sans antialiased flex h-screen overflow-hidden relative">
+
+    <!-- Video Background Overlay -->
+    <div class="absolute inset-0 w-full h-full overflow-hidden z-0 pointer-events-none opacity-35">
+        <video autoplay loop muted playsinline preload="auto" class="w-full h-full object-cover">
+            <source src="BG-tec.mp4" type="video/mp4">
+        </video>
+        <div class="absolute inset-0 bg-gradient-to-tr from-[#030712] via-[#030712]/95 to-transparent"></div>
+    </div>
+
+    <!-- Sidebar Matrix -->
+    <div class="w-64 bg-[#0b1329]/90 border-r border-slate-800 flex flex-col justify-between h-full relative z-10 backdrop-blur-md">
+        <div>
+            <div class="p-6 border-b border-slate-800/60 flex items-center space-x-3">
+                <div class="w-10 h-10 bg-slate-900 border border-slate-800 rounded-xl flex items-center justify-center overflow-hidden">
+                    <img src="Logo.png" alt="Coded Clouds" class="w-7 h-7 object-contain">
+                </div>
+                <div>
+                    <span class="text-sm font-bold block uppercase">Coded Clouds</span>
+                    <span class="text-[10px] font-mono tracking-widest text-blue-400 block uppercase mt-0.5">HR_PANEL</span>
+                </div>
+            </div>
+            <div class="px-4 pt-6">
+                <p class="text-[10px] font-bold text-slate-500 uppercase tracking-widest px-4 mb-2">Navigation Matrix</p>
+                <nav class="space-y-1">
+                    <a href="hr.html" class="block px-4 py-2.5 text-xs font-semibold text-slate-400 hover:bg-slate-800/50 rounded-md transition">Staff Directory</a>
+                    <a href="leaves.html" class="block px-4 py-2.5 text-xs font-semibold text-slate-400 hover:bg-slate-800/50 rounded-md transition">Leave Requests</a>
+                    <a href="payroll.html" class="block px-4 py-2.5 text-xs font-semibold text-blue-400 bg-blue-950/40 border-l-2 border-blue-500 rounded-r-md">Payroll Systems</a>
+                    <a href="performance.html" class="block px-4 py-2.5 text-xs font-semibold text-slate-400 hover:bg-slate-800/50 rounded-md transition">Performance Logs</a>
+                </nav>
+            </div>
+        </div>
+        <div class="p-4 border-t border-slate-800/60 bg-[#070d1e]/80">
+            <a href="login.html" class="block w-full text-center border border-red-950 text-red-400 text-[11px] font-bold uppercase py-2 rounded transition hover:bg-red-950/20">Terminal Logout</a>
+        </div>
+    </div>
+
+    <!-- Main Content Workstation -->
+    <div class="flex-1 flex flex-col overflow-y-auto relative z-10 bg-transparent">
+        <header class="bg-[#0b1329]/40 border-b border-slate-800/60 px-8 py-5 flex justify-between items-center">
+            <div>
+                <h1 class="text-xl font-bold text-slate-100">Payroll Configuration Management</h1>
+                <p class="text-xs text-slate-400 mt-0.5">Salary grids, transaction workflows, and corporate accounts.</p>
+            </div>
+            <!-- Triggers Confirmation Modal -->
+            <button onclick="openRunPayrollModal()" class="bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold uppercase px-4 py-2 rounded-md shadow-lg shadow-blue-500/20 hover:shadow-blue-500/40 hover:scale-105 transition-all duration-300 active:scale-95 flex items-center space-x-2">
+                <span>⚡ Run Monthly Payroll</span>
+            </button>
+        </header>
+        
+        <main class="p-8 max-w-7xl w-full mx-auto space-y-6">
+            
+            <!-- Dynamic Metrics Bar -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 animate-fade-up">
+                <div class="bg-[#0b1329]/50 border border-slate-800/80 p-4 rounded-xl backdrop-blur-md hover:border-blue-500/40 hover:-translate-y-1 transition-all duration-300 group">
+                    <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Total Monthly Disbursal</p>
+                    <p class="text-xl font-mono font-bold text-blue-400 mt-1" id="totalDisbursalText">PKR 0</p>
+                    <span class="text-[10px] text-emerald-400 font-medium">↑ Live Sync Active</span>
+                </div>
+                <div class="bg-[#0b1329]/50 border border-slate-800/80 p-4 rounded-xl backdrop-blur-md hover:border-emerald-500/40 hover:-translate-y-1 transition-all duration-300">
+                    <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Processed Accounts</p>
+                    <p class="text-xl font-mono font-bold text-emerald-400 mt-1" id="processedCountText">0 / 0 Staff</p>
+                    <span class="text-[10px] text-slate-400" id="completionRateText">0% Completion rate</span>
+                </div>
+                <div class="bg-[#0b1329]/50 border border-slate-800/80 p-4 rounded-xl backdrop-blur-md hover:border-amber-500/40 hover:-translate-y-1 transition-all duration-300">
+                    <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Funding Source Balance</p>
+                    <p class="text-xl font-mono font-bold text-amber-400 mt-1" id="fundingBalanceText">PKR 45,200,000</p>
+                    <span class="text-[10px] text-slate-500 font-mono">HBL Corporate - Active</span>
+                </div>
+            </div>
+
+            <!-- Active Compensation Matrix Table -->
+            <div class="bg-[#0b1329]/50 border border-slate-800 rounded-lg backdrop-blur-md overflow-hidden animate-fade-up hover:border-slate-700/80 transition-all duration-300">
+                <div class="px-6 py-4 border-b border-slate-800/60 bg-slate-900/20 flex justify-between items-center">
+                    <h3 class="text-xs font-bold uppercase text-slate-300 tracking-wider">Active Compensation Matrix</h3>
+                </div>
+                <div class="overflow-x-auto p-2">
+                    <table class="w-full text-left text-xs border-separate border-spacing-y-1">
+                        <thead class="bg-[#070d1e] text-slate-400 uppercase text-[10px] tracking-wider">
+                            <tr>
+                                <th class="px-6 py-3 rounded-l">Employee</th>
+                                <th class="px-6 py-3">Department</th>
+                                <th class="px-6 py-3">Base Salary</th>
+                                <th class="px-6 py-3">Bonus</th>
+                                <th class="px-6 py-3">Deductions</th>
+                                <th class="px-6 py-3">Net Payable</th>
+                                <th class="px-6 py-3">Status</th>
+                                <th class="px-6 py-3 text-center rounded-r">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody class="font-medium" id="payrollTableBody">
+                            <!-- Rendered Dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Advances & Loans Grid -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 animate-fade-up">
+                <div class="lg:col-span-2 bg-[#0b1329]/50 border border-slate-800 rounded-lg backdrop-blur-md overflow-hidden hover:border-slate-700/80 transition-all duration-300">
+                    <div class="px-6 py-4 border-b border-slate-800/60 bg-slate-900/20 flex justify-between items-center">
+                        <div>
+                            <h3 class="text-xs font-bold uppercase text-slate-300 tracking-wider">Salary Advance Requests</h3>
+                            <p class="text-[11px] text-slate-400 mt-0.5">Approving advance adds automatic deduction to employee slip.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="overflow-x-auto p-2">
+                        <table class="w-full text-left text-xs border-separate border-spacing-y-1">
+                            <thead class="bg-[#070d1e] text-slate-400 uppercase text-[10px] tracking-wider">
+                                <tr>
+                                    <th class="px-6 py-3 rounded-l">Employee</th>
+                                    <th class="px-6 py-3">Amount</th>
+                                    <th class="px-6 py-3">Reason</th>
+                                    <th class="px-6 py-3">Status</th>
+                                    <th class="px-6 py-3 text-center rounded-r">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody class="font-medium" id="advanceRequestsBody">
+                                <tr class="table-row-hover rounded-lg">
+                                    <td class="px-6 py-3.5 text-slate-200">
+                                        Aniba Khan
+                                        <span class="block text-[10px] text-slate-500 font-mono">UI/UX Lead</span>
+                                    </td>
+                                    <td class="px-6 py-3.5 font-mono text-amber-400 font-bold">PKR 50,000</td>
+                                    <td class="px-6 py-3.5 text-slate-400 truncate max-w-[150px]">Medical Emergency</td>
+                                    <td class="px-6 py-3.5">
+                                        <span class="px-2 py-0.5 text-[10px] font-bold bg-amber-950/60 text-amber-400 rounded-full border border-amber-800/40">PENDING</span>
+                                    </td>
+                                    <td class="px-6 py-3.5 text-center">
+                                        <div class="inline-flex items-center justify-center space-x-2">
+                                            <button onclick="approveAdvance(this, 'aniba', 50000)" title="Approve Request" class="w-8 h-8 inline-flex items-center justify-center font-extrabold text-emerald-400 bg-emerald-950/70 border border-emerald-800/60 rounded-lg transition-all duration-200 hover:bg-emerald-600 hover:text-white hover:border-emerald-400 hover:shadow-lg hover:shadow-emerald-500/50 hover:scale-110 active:scale-95">✓</button>
+                                            <button onclick="rejectAdvance(this)" title="Reject Request" class="w-8 h-8 inline-flex items-center justify-center font-extrabold text-red-400 bg-red-950/70 border border-red-800/60 rounded-lg transition-all duration-200 hover:bg-red-600 hover:text-white hover:border-red-400 hover:shadow-lg hover:shadow-red-500/50 hover:scale-110 active:scale-95">✕</button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Record Offline Advance Form -->
+                <div class="bg-[#0b1329]/50 border border-slate-800 p-6 rounded-lg backdrop-blur-md flex flex-col justify-between hover:border-slate-700/80 transition-all duration-300">
+                    <div>
+                        <div class="mb-3">
+                            <h3 class="text-xs font-bold uppercase text-slate-300 tracking-wider">Record Offline Advance</h3>
+                        </div>
+                        <p class="text-xs text-slate-400 mb-4">HR Admin can manually log offline advance requests into the system terminal.</p>
+                        
+                        <form id="advanceForm" onsubmit="submitAdvance(event)" class="space-y-3">
+                            <div>
+                                <label class="block text-[10px] font-mono text-slate-400 uppercase mb-1">Select Employee Key</label>
+                                <select id="empKeySelect" required class="w-full bg-[#030712] border border-slate-800 rounded px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-blue-500 font-mono">
+                                    <option value="waqas">Waqas Ahmad (Engineering)</option>
+                                    <option value="aneeza">Aneeza Afzal (HR)</option>
+                                    <option value="aniba">Aniba Khan (UI/UX)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-mono text-slate-400 uppercase mb-1">Request Amount (PKR)</label>
+                                <input type="number" id="empAmount" required placeholder="30000" class="w-full bg-[#030712] border border-slate-800 rounded px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-blue-500 font-mono">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-mono text-slate-400 uppercase mb-1">Reason</label>
+                                <textarea id="empReason" required placeholder="Reason for advance..." rows="2" class="w-full bg-[#030712] border border-slate-800 rounded px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-blue-500"></textarea>
+                            </div>
+                            <button type="submit" class="w-full bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold uppercase py-2.5 rounded transition-all duration-200 shadow-lg shadow-blue-500/20 hover:shadow-blue-500/40 hover:scale-[1.02] active:scale-95">
+                                Dispatch Request
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- MODAL 1: RUN PAYROLL CONFIRMATION MODAL -->
+    <div id="runPayrollModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-[#0b1329] border border-slate-800 max-w-md w-full rounded-xl overflow-hidden shadow-2xl animate-fade-up">
+            <div class="p-4 border-b border-slate-800 bg-slate-900/50 flex justify-between items-center">
+                <div class="flex items-center space-x-2">
+                    <span class="w-2.5 h-2.5 bg-blue-500 rounded-full animate-ping"></span>
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-slate-200">Execute Monthly Payroll</h4>
+                </div>
+                <button onclick="closeRunPayrollModal()" class="text-slate-400 hover:text-white font-mono">✕</button>
+            </div>
+            
+            <div class="p-6 space-y-4">
+                <p class="text-xs text-slate-300">You are about to execute payroll disbursal for <strong class="text-blue-400">JULY 2026</strong>. Please review summary before proceeding:</p>
+                
+                <div class="bg-slate-900/60 p-4 rounded-lg border border-slate-800/80 space-y-2 font-mono text-xs">
+                    <div class="flex justify-between text-slate-400">
+                        <span>Total Employees:</span>
+                        <strong class="text-slate-200" id="modalTotalStaff">0 Staff</strong>
+                    </div>
+                    <div class="flex justify-between text-slate-400">
+                        <span>Net Payable Amount:</span>
+                        <strong class="text-emerald-400" id="modalTotalNet">PKR 0</strong>
+                    </div>
+                    <div class="flex justify-between text-slate-400">
+                        <span>Corporate Account:</span>
+                        <span class="text-amber-400 font-bold text-[10px]">HBL Corporate</span>
+                    </div>
+                </div>
+
+                <div class="p-3 bg-amber-950/30 border border-amber-800/40 rounded-lg flex items-start space-x-2 text-[11px] text-amber-300">
+                    <span>⚠️</span>
+                    <p>Executing this run will update all employee ledger statuses to <strong>PAID</strong> and generate bank transaction logs.</p>
+                </div>
+            </div>
+
+            <div class="p-4 border-t border-slate-800 bg-[#070d1e] flex justify-end space-x-2">
+                <button onclick="closeRunPayrollModal()" class="px-3 py-1.5 border border-slate-700 text-slate-400 text-xs font-bold uppercase rounded hover:bg-slate-800">Cancel</button>
+                <button onclick="triggerPayrollRun()" class="px-4 py-1.5 bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold uppercase rounded transition shadow-lg shadow-blue-500/20 flex items-center space-x-1">
+                    <span>Confirm & Execute</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 2: ADD BONUS MODAL -->
+    <div id="bonusModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-[#0b1329] border border-slate-800 max-w-md w-full rounded-xl overflow-hidden shadow-2xl animate-fade-up">
+            <div class="p-4 border-b border-slate-800 bg-slate-900/50 flex justify-between items-center">
+                <h4 class="text-xs font-bold uppercase tracking-wider text-slate-200">Update Bonus / Incentive</h4>
+                <button onclick="closeBonusModal()" class="text-slate-400 hover:text-white font-mono">✕</button>
+            </div>
+            <div class="p-6 space-y-4">
+                <div>
+                    <p class="text-[10px] uppercase font-mono text-slate-500">Target Employee</p>
+                    <p class="text-sm font-bold text-slate-200" id="bonusEmpName">--</p>
+                </div>
+                <div>
+                    <label class="block text-[10px] font-mono text-slate-400 uppercase mb-1">Bonus Amount (PKR)</label>
+                    <input type="number" id="bonusInputVal" placeholder="e.g. 15000" class="w-full bg-[#030712] border border-blue-500/50 rounded p-2.5 text-emerald-400 font-mono font-bold text-sm focus:outline-none focus:border-blue-400">
+                </div>
+            </div>
+            <div class="p-4 border-t border-slate-800 bg-[#070d1e] flex justify-end space-x-2">
+                <button onclick="closeBonusModal()" class="px-3 py-1.5 border border-slate-700 text-slate-400 text-xs font-bold uppercase rounded hover:bg-slate-800">Cancel</button>
+                <button onclick="saveBonus()" class="px-4 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold uppercase rounded transition shadow-lg shadow-emerald-500/20">Apply & Sync</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 3: PRINTABLE PAYSLIP MODAL -->
+    <div id="payslipModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-[#0b1329] border border-slate-800 max-w-3xl w-full rounded-xl overflow-hidden shadow-2xl animate-fade-up">
+            
+            <div id="printableSlip" class="p-6 space-y-6 bg-[#0b1329] text-slate-100">
+                <div class="p-4 border-b border-slate-800 bg-slate-900/40 rounded-lg flex justify-between items-center">
+                    <div class="flex items-center space-x-3">
+                        <img src="Logo.png" alt="Logo" class="w-8 h-8 object-contain">
+                        <div>
+                            <h4 class="text-base font-bold uppercase tracking-wider text-slate-100">Coded Clouds Pvt Ltd</h4>
+                            <span class="text-[10px] font-mono text-blue-400 uppercase block">Official Employee Salary Statement</span>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <span class="text-[10px] font-mono text-slate-400 block" id="slipPeriod">JULY 2026</span>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div class="bg-slate-900/40 p-4 rounded-lg border border-slate-800/80 space-y-3 font-mono text-xs">
+                        <div class="border-b border-slate-800 pb-2">
+                            <h5 class="text-[11px] font-sans font-bold uppercase text-blue-400 tracking-wider">1. Other Information</h5>
+                        </div>
+                        <div class="space-y-2 text-[11px]">
+                            <div>
+                                <span class="text-slate-500 block text-[9px] uppercase">Employee Name</span>
+                                <strong class="text-slate-200 font-sans" id="slipEmpName">--</strong>
+                            </div>
+                            <div>
+                                <span class="text-slate-500 block text-[9px] uppercase">Employee ID</span>
+                                <span class="text-slate-300" id="slipEmpId">--</span>
+                            </div>
+                            <div>
+                                <span class="text-slate-500 block text-[9px] uppercase">Designation & Dept</span>
+                                <span class="text-slate-300 font-sans" id="slipDept">--</span>
+                            </div>
+                            <div>
+                                <span class="text-slate-500 block text-[9px] uppercase">Employee Bank Account</span>
+                                <span class="text-slate-300" id="slipBank">--</span>
+                            </div>
+                            <div>
+                                <span class="text-slate-500 block text-[9px] uppercase">Days Worked</span>
+                                <span class="text-slate-300" id="slipDays">30 / 30 Days</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-900/40 p-4 rounded-lg border border-slate-800/80 space-y-3 font-mono text-xs">
+                        <div class="border-b border-slate-800 pb-2">
+                            <h5 class="text-[11px] font-sans font-bold uppercase text-emerald-400 tracking-wider">2. Payments (Earnings)</h5>
+                        </div>
+                        <div class="space-y-2 text-[11px]">
+                            <div class="flex justify-between items-center">
+                                <span class="text-slate-400">Base Salary:</span>
+                                <span class="text-slate-200 font-bold" id="slipBase">PKR 0</span>
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <span class="text-slate-400">Bonus:</span>
+                                <span class="text-emerald-400 font-bold" id="slipBonus">+PKR 0</span>
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <span class="text-slate-400">Medical Allowance:</span>
+                                <span class="text-slate-200">PKR 0</span>
+                            </div>
+                            <div class="pt-2 border-t border-slate-800/60 flex justify-between items-center font-bold">
+                                <span class="text-slate-300">Gross Earnings:</span>
+                                <span class="text-emerald-400" id="slipGross">PKR 0</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-900/40 p-4 rounded-lg border border-slate-800/80 space-y-3 font-mono text-xs">
+                        <div class="border-b border-slate-800 pb-2">
+                            <h5 class="text-[11px] font-sans font-bold uppercase text-red-400 tracking-wider">3. Deductions</h5>
+                        </div>
+                        <div class="space-y-2 text-[11px]">
+                            <div class="flex justify-between items-center">
+                                <span class="text-slate-400">Advance / Loan:</span>
+                                <span class="text-red-400 font-bold" id="slipDeduction">-PKR 0</span>
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <span class="text-slate-400">Income Tax:</span>
+                                <span class="text-slate-400">-PKR 0</span>
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <span class="text-slate-400">Provident Fund:</span>
+                                <span class="text-slate-400">-PKR 0</span>
+                            </div>
+                            <div class="pt-2 border-t border-slate-800/60 flex justify-between items-center font-bold">
+                                <span class="text-slate-300">Total Deductions:</span>
+                                <span class="text-red-400" id="slipTotalDeductions">-PKR 0</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="pt-4 border-t-2 border-slate-700 bg-blue-950/30 p-4 rounded-lg border border-blue-800/40 grid grid-cols-1 md:grid-cols-3 gap-4 items-center">
+                    <div>
+                        <span class="text-[9px] font-mono text-slate-400 uppercase block">Date of Issue</span>
+                        <span class="text-xs font-mono font-bold text-slate-200" id="slipIssueDate">--</span>
+                    </div>
+                    <div>
+                        <span class="text-[9px] font-mono text-slate-400 uppercase block">Employer Account Number</span>
+                        <span class="text-xs font-mono font-bold text-amber-400" id="slipEmployerAcc">HBL Corporate - PK90 HBL 0042 9918</span>
+                    </div>
+                    <div class="text-right">
+                        <span class="font-sans font-bold uppercase text-[10px] text-slate-300 block">Net Payment</span>
+                        <span class="text-xl font-bold font-mono text-blue-400" id="slipNet">PKR 0</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="p-4 border-t border-slate-800 bg-[#070d1e] flex justify-between items-center no-print">
+                <div></div>
+                <div class="space-x-2">
+                    <button onclick="closePayslipModal()" class="px-3 py-1.5 border border-slate-700 text-slate-300 text-[11px] font-bold uppercase rounded hover:bg-slate-800 transition">Close</button>
+                    <button onclick="window.print()" class="px-4 py-1.5 bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-bold uppercase rounded transition shadow-lg shadow-blue-500/20">Download</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Script Engine -->
+    <script>
+        const initialFunding = 45200000;
+
+        function getFormattedTodayDate() {
+            const today = new Date();
+            return today.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }); 
+        }
+
+        const employeeData = {
+            waqas: { empId: "CC-101", name: "Waqas Ahmad", dept: "Senior Engineer", base: 450000, bonus: 3000, deduction: 26000, bank: "HBL - PK89 HBL 0001 2345", days: "30 / 30 Days", status: "PAID" },
+            aneeza: { empId: "CC-102", name: "Aneeza Afzal", dept: "HR Manager", base: 280000, bonus: 15000, deduction: 14000, bank: "Meezan - PK12 MEZN 0004 8821", days: "30 / 30 Days", status: "PAID" },
+            aniba: { empId: "CC-103", name: "Aniba Khan", dept: "UI/UX Lead", base: 320000, bonus: 0, deduction: 0, bank: "UBL - PK44 UBL 0009 5512", days: "30 / 30 Days", status: "PENDING" }
+        };
+
+        const companyInfo = {
+            employerAccount: "HBL Corporate - PK90 HBL 0042 9918 001"
+        };
+
+        let selectedEmpKey = null;
+
+        function updateMetrics(totalDisbursal, paidCount, totalCount) {
+            document.getElementById('totalDisbursalText').innerText = `PKR ${totalDisbursal.toLocaleString()}`;
+            document.getElementById('processedCountText').innerText = `${paidCount} / ${totalCount} Staff`;
+            const rate = totalCount > 0 ? Math.round((paidCount / totalCount) * 100) : 0;
+            document.getElementById('completionRateText').innerText = `${rate}% Completion rate`;
+            const remainingBalance = initialFunding - totalDisbursal;
+            document.getElementById('fundingBalanceText').innerText = `PKR ${remainingBalance.toLocaleString()}`;
+        }
+
+        function renderTable() {
+            const tbody = document.getElementById('payrollTableBody');
+            tbody.innerHTML = '';
+
+            let totalDisbursal = 0;
+            let paidCount = 0;
+            const keys = Object.keys(employeeData);
+
+            keys.forEach(key => {
+                const emp = employeeData[key];
+                const net = emp.base + emp.bonus - emp.deduction;
+                totalDisbursal += net;
+
+                if (emp.status === 'PAID') paidCount++;
+
+                const row = `
+                    <tr class="table-row-hover rounded-lg">
+                        <td class="px-6 py-3.5 text-slate-200 font-semibold">${emp.name}</td>
+                        <td class="px-6 py-3.5 text-slate-400">${emp.dept}</td>
+                        <td class="px-6 py-3.5 font-mono">PKR ${emp.base.toLocaleString()}</td>
+                        <td class="px-6 py-3.5 font-mono text-emerald-400 font-semibold">+PKR ${emp.bonus.toLocaleString()}</td>
+                        <td class="px-6 py-3.5 font-mono text-red-400">-PKR ${emp.deduction.toLocaleString()}</td>
+                        <td class="px-6 py-3.5 font-mono text-blue-400 font-bold">PKR ${net.toLocaleString()}</td>
+                        <td class="px-6 py-3.5">
+                            <span class="px-2 py-0.5 text-[10px] font-bold ${emp.status === 'PAID' ? 'bg-emerald-950/60 text-emerald-400 border-emerald-800/40' : 'bg-amber-950/60 text-amber-400 border-amber-800/40'} rounded-full border">${emp.status}</span>
+                        </td>
+                        <td class="px-6 py-3.5 text-center whitespace-nowrap">
+                            <div class="inline-flex items-center justify-center space-x-2">
+                                <button onclick="openBonusModal('${key}')" class="text-[10px] font-mono font-bold text-emerald-400 bg-emerald-950/60 border border-emerald-800/60 px-3 py-1 rounded transition-all duration-200 hover:bg-emerald-500 hover:text-slate-950 hover:border-emerald-400 hover:shadow-lg hover:shadow-emerald-500/50 hover:scale-110 active:scale-95">Bonus</button>
+                                <button onclick="openPayslipModal('${key}')" class="text-[10px] font-mono font-bold text-blue-300 bg-blue-950/60 border border-blue-700/60 px-3 py-1 rounded transition-all duration-200 hover:bg-blue-500 hover:text-white hover:border-blue-400 hover:shadow-lg hover:shadow-blue-500/50 hover:scale-110 active:scale-95">View Slip</button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+                tbody.insertAdjacentHTML('beforeend', row);
+            });
+
+            updateMetrics(totalDisbursal, paidCount, keys.length);
+        }
+
+        /* --- RUN PAYROLL MODAL FUNCTIONS --- */
+        function openRunPayrollModal() {
+            let totalNet = 0;
+            const keys = Object.keys(employeeData);
+            
+            keys.forEach(key => {
+                const emp = employeeData[key];
+                totalNet += (emp.base + emp.bonus - emp.deduction);
+            });
+
+            document.getElementById('modalTotalStaff').innerText = `${keys.length} Staff Members`;
+            document.getElementById('modalTotalNet').innerText = `PKR ${totalNet.toLocaleString()}`;
+            document.getElementById('runPayrollModal').classList.remove('hidden');
+        }
+
+        function closeRunPayrollModal() {
+            document.getElementById('runPayrollModal').classList.add('hidden');
+        }
+
+        function triggerPayrollRun() {
+            Object.keys(employeeData).forEach(key => {
+                employeeData[key].status = 'PAID';
+            });
+            renderTable();
+            closeRunPayrollModal();
+        }
+
+        /* --- BONUS MODAL FUNCTIONS --- */
+        function openBonusModal(key) {
+            selectedEmpKey = key;
+            document.getElementById('bonusEmpName').innerText = employeeData[key].name;
+            document.getElementById('bonusInputVal').value = employeeData[key].bonus;
+            document.getElementById('bonusModal').classList.remove('hidden');
+        }
+
+        function closeBonusModal() {
+            document.getElementById('bonusModal').classList.add('hidden');
+        }
+
+        function saveBonus() {
+            const val = Number(document.getElementById('bonusInputVal').value) || 0;
+            if(selectedEmpKey && employeeData[selectedEmpKey]) {
+                employeeData[selectedEmpKey].bonus = val;
+                renderTable();
+            }
+            closeBonusModal();
+        }
+
+        /* --- PAYSLIP MODAL FUNCTIONS --- */
+        function openPayslipModal(key) {
+            const emp = employeeData[key];
+            const gross = emp.base + emp.bonus;
+            const net = gross - emp.deduction;
+
+            document.getElementById('slipEmpName').innerText = emp.name;
+            document.getElementById('slipEmpId').innerText = emp.empId;
+            document.getElementById('slipDept').innerText = emp.dept;
+            document.getElementById('slipBank').innerText = emp.bank;
+            document.getElementById('slipDays').innerText = emp.days;
+
+            document.getElementById('slipBase').innerText = `PKR ${emp.base.toLocaleString()}`;
+            document.getElementById('slipBonus').innerText = `+PKR ${emp.bonus.toLocaleString()}`;
+            document.getElementById('slipGross').innerText = `PKR ${gross.toLocaleString()}`;
+
+            document.getElementById('slipDeduction').innerText = `-PKR ${emp.deduction.toLocaleString()}`;
+            document.getElementById('slipTotalDeductions').innerText = `-PKR ${emp.deduction.toLocaleString()}`;
+
+            document.getElementById('slipIssueDate').innerText = getFormattedTodayDate();
+            document.getElementById('slipEmployerAcc').innerText = companyInfo.employerAccount;
+            document.getElementById('slipNet').innerText = `PKR ${net.toLocaleString()}`;
+
+            document.getElementById('payslipModal').classList.remove('hidden');
+        }
+
+        function closePayslipModal() {
+            document.getElementById('payslipModal').classList.add('hidden');
+        }
+
+        /* --- ADVANCE REQUEST FUNCTIONS --- */
+        function approveAdvance(btn, key, amount) {
+            const row = btn.closest('tr');
+            row.cells[3].innerHTML = `<span class="px-2 py-0.5 text-[10px] font-bold bg-emerald-950/60 text-emerald-400 rounded-full border border-emerald-800/40">APPROVED</span>`;
+            row.cells[4].innerHTML = `<span class="font-mono text-[10px] text-slate-500">Deducted in Ledger</span>`;
+            
+            if (employeeData[key]) {
+                employeeData[key].deduction += amount;
+                renderTable();
+            }
+        }
+
+        function rejectAdvance(btn) {
+            const row = btn.closest('tr');
+            row.cells[3].innerHTML = `<span class="px-2 py-0.5 text-[10px] font-bold bg-red-950/60 text-red-400 rounded-full border border-red-800/40">REJECTED</span>`;
+            row.cells[4].innerHTML = `<span class="font-mono text-[10px] text-slate-500">Declined</span>`;
+        }
+
+        function submitAdvance(event) {
+            event.preventDefault();
+            const key = document.getElementById('empKeySelect').value;
+            const amount = Number(document.getElementById('empAmount').value);
+            const reason = document.getElementById('empReason').value;
+
+            if (employeeData[key]) {
+                employeeData[key].deduction += amount;
+            }
+
+            const tbody = document.getElementById('advanceRequestsBody');
+            const newRow = `
+                <tr class="table-row-hover rounded-lg">
+                    <td class="px-6 py-3.5 text-slate-200 font-semibold">${employeeData[key].name}</td>
+                    <td class="px-6 py-3.5 font-mono text-amber-400 font-bold">PKR ${amount.toLocaleString()}</td>
+                    <td class="px-6 py-3.5 text-slate-400 truncate max-w-[150px]">${reason}</td>
+                    <td class="px-6 py-3.5">
+                        <span class="px-2 py-0.5 text-[10px] font-bold bg-emerald-950/60 text-emerald-400 rounded-full border border-emerald-800/40">APPROVED</span>
+                    </td>
+                    <td class="px-6 py-3.5 text-center font-mono text-[10px] text-slate-500">
+                        Deducted in Ledger
+                    </td>
+                </tr>
+            `;
+            tbody.insertAdjacentHTML('afterbegin', newRow);
+            
+            renderTable();
+            document.getElementById('advanceForm').reset();
+        }
+
+        renderTable();
+    </script>
+</body>
+</html>

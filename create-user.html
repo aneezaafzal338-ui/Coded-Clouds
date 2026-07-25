@@ -1,41 +1,237 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>Admin - Create User</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Coded Clouds — Employee Management</title>
     <script src="https://cdn.tailwindcss.com"></script>
-</head>
-<body class="bg-slate-900 text-white flex">
-    <div class="w-60 h-screen bg-slate-800 p-5">
-        <h2 class="text-xl font-bold text-sky-400 mb-6">A Panel (Admin)</h2>
-        <ul class="space-y-3">
-            <li><a href="admin.html" class="block p-2 hover:bg-slate-700 rounded">Dashboard</a></li>
-            <li><a href="create-user.html" class="block bg-sky-600 p-2 rounded font-semibold">➕ Create User</a></li>
-            <li><a href="login.html" class="block bg-red-600 text-center p-2 rounded mt-10">Logout</a></li>
-        </ul>
-    </div>
-    <div class="p-10 flex-1">
-        <h1 class="text-2xl font-bold mb-5">Create User / Add Employee</h1>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap');
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #020617; margin: 0; padding: 0; }
         
-        <form class="bg-slate-800 p-6 rounded max-w-md space-y-4 border border-slate-700 shadow-md">
-            <div>
-                <label class="block text-xs text-gray-400 mb-1">Employee Name</label>
-                <input type="text" placeholder="Enter Full Name" class="w-full p-2 bg-slate-900 border border-slate-700 rounded focus:outline-none focus:border-sky-500">
+        /* Premium Tech Glassmorphism Cards */
+        .premium-card { 
+            background: rgba(8, 15, 30, 0.65); 
+            backdrop-filter: blur(24px); 
+            border: 1px solid rgba(14, 165, 233, 0.15);
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+        }
+        
+        /* Canvas Animation Setup */
+        #circuit-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+        }
+        
+        /* Custom Table Scrollbar */
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 10px; }
+    </style>
+</head>
+<body class="text-slate-200 min-h-screen flex items-center justify-center overflow-x-hidden overflow-y-auto antialiased relative p-4 md:p-8">
+    
+    <canvas id="circuit-canvas"></canvas>
+    
+    <div class="absolute top-[-10%] left-[-10%] w-[50%] h-[50%] bg-sky-500/10 rounded-full blur-[140px] pointer-events-none z-[1]"></div>
+    <div class="absolute bottom-[-10%] right-[-10%] w-[50%] h-[50%] bg-blue-600/10 rounded-full blur-[140px] pointer-events-none z-[1]"></div>
+    <div class="absolute inset-0 bg-gradient-to-b from-slate-950/20 via-slate-950/70 to-slate-950 z-[1] pointer-events-none"></div>
+
+    <div class="w-full max-w-6xl z-10 flex flex-col space-y-6">
+        
+        <div class="flex items-center justify-between border-b border-slate-900/60 pb-5">
+            <div class="flex items-center space-x-3.5">
+                <div class="w-10 h-10 rounded-xl bg-slate-900 flex items-center justify-center border border-slate-800 shadow-md">
+                    <img src="Logo.png" alt="Logo" class="w-7 h-7 object-contain">
+                </div>
+                <div>
+                    <h1 class="text-2xl font-bold tracking-tight text-white">Employee Management</h1>
+                    <p class="text-slate-400 text-xs mt-0.5">Create, authorize, and audit corporate employee directory slots.</p>
+                </div>
             </div>
-            <div>
-                <label class="block text-xs text-gray-400 mb-1">Employee Email Address</label>
-                <input type="email" placeholder="user@codedclouds.com" class="w-full p-2 bg-slate-900 border border-slate-700 rounded focus:outline-none focus:border-sky-500">
+            <a href="Admin.html" class="bg-slate-900/80 hover:bg-slate-800 text-slate-300 text-[10px] uppercase font-bold tracking-widest px-4 py-2.5 rounded-xl border border-slate-800/80 transition-all active:scale-95">
+                ← Back to Dashboard
+            </a>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch w-full">
+            
+            <div class="lg:col-span-5 premium-card p-6 rounded-2xl relative overflow-hidden flex flex-col justify-between">
+                <div class="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-sky-400/40 to-transparent"></div>
+                
+                <form class="space-y-4">
+                    <div>
+                        <label class="block text-[10px] font-semibold text-slate-400 mb-2 uppercase tracking-wider">Full Name</label>
+                        <input type="text" placeholder="e.g., Waqas Khan" required class="w-full px-3.5 py-2.5 bg-slate-950/60 border border-slate-800/80 rounded-xl text-white focus:outline-none focus:border-sky-500 focus:ring-1 focus:ring-sky-500/10 text-xs transition-all placeholder-slate-600">
+                    </div>
+
+                    <div>
+                        <label class="block text-[10px] font-semibold text-slate-400 mb-2 uppercase tracking-wider">Identity Email</label>
+                        <input type="email" placeholder="waqas@codedclouds.com" required class="w-full px-3.5 py-2.5 bg-slate-950/60 border border-slate-800/80 rounded-xl text-white focus:outline-none focus:border-sky-500 focus:ring-1 focus:ring-sky-500/10 text-xs transition-all placeholder-slate-600">
+                    </div>
+
+                    <div>
+                        <label class="block text-[10px] font-semibold text-slate-400 mb-2 uppercase tracking-wider">Phone Number</label>
+                        <input type="tel" placeholder="+92 300 1234567" required class="w-full px-3.5 py-2.5 bg-slate-950/60 border border-slate-800/80 rounded-xl text-white focus:outline-none focus:border-sky-500 focus:ring-1 focus:ring-sky-500/10 text-xs transition-all placeholder-slate-600">
+                    </div>
+
+                    <div>
+                        <label class="block text-[10px] font-semibold text-slate-400 mb-2 uppercase tracking-wider">Initial Token Key (Password)</label>
+                        <input type="password" placeholder="••••••••" required class="w-full px-3.5 py-2.5 bg-slate-950/60 border border-slate-800/80 rounded-xl text-white focus:outline-none focus:border-sky-500 focus:ring-1 focus:ring-sky-500/10 text-xs transition-all placeholder-slate-600">
+                    </div>
+
+                    <div>
+                        <label class="block text-[10px] font-semibold text-slate-400 mb-2 uppercase tracking-wider">Cluster Allocation</label>
+                        <select class="w-full px-3.5 py-2.5 bg-slate-950/60 border border-slate-800/80 rounded-xl text-slate-300 focus:outline-none focus:border-sky-500 text-xs transition-all">
+                            <option class="bg-slate-950">HR Cluster (B Panel)</option>
+                            <option class="bg-slate-950">Design Cluster (C Panel)</option>
+                            <option class="bg-slate-950">Developer Cluster (D Panel)</option>
+                            <option class="bg-slate-950">Marketing Cluster (E Panel)</option>
+                        </select>
+                    </div>
+
+                    <button type="button" onclick="alert('Employee processing active.')" class="w-full bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 py-3 rounded-xl text-white font-bold text-[10px] uppercase tracking-widest transition-all shadow-lg shadow-sky-500/10 active:scale-[0.98] mt-4">
+                        ADD EMPLOYEE
+                    </button>
+                </form>
             </div>
-            <div>
-                <label class="block text-xs text-gray-400 mb-1">Assign Role Panel</label>
-                <select class="w-full p-2 bg-slate-900 border border-slate-700 rounded text-gray-400 focus:outline-none focus:border-sky-500">
-                    <option>HR (B Panel)</option>
-                    <option>Design (C Panel)</option>
-                    <option>Developer (D Panel)</option>
-                    <option>Marketing (E Panel)</option>
-                </select>
+
+            <div class="lg:col-span-7 premium-card rounded-2xl overflow-hidden flex flex-col justify-between">
+                <div>
+                    <div class="p-4 bg-slate-950/50 border-b border-slate-900 flex justify-between items-center gap-4">
+                        <div class="relative w-full max-w-xs">
+                            <input type="text" placeholder="Search employee directory..." class="w-full bg-slate-950/60 border border-slate-800/80 pl-9 pr-3 py-2 rounded-xl text-xs text-white focus:outline-none focus:border-sky-500 transition-all placeholder-slate-600">
+                            <span class="absolute left-3 top-2.5 text-xs opacity-40">🔍</span>
+                        </div>
+                        <span class="bg-emerald-500/10 text-emerald-400 text-[10px] font-semibold px-3 py-1 rounded-full font-mono border border-emerald-500/20 shrink-0">03 ACTIVE</span>
+                    </div>
+                    
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-950/40 text-slate-400 text-[10px] font-bold uppercase tracking-wider border-b border-slate-900">
+                                    <th class="p-4">Employee Profile</th>
+                                    <th class="p-4">Assigned Cluster</th>
+                                    <th class="p-4 text-right">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody class="text-xs divide-y divide-slate-900/30">
+                                <tr class="hover:bg-slate-900/20 transition-colors group">
+                                    <td class="p-4">
+                                        <div class="flex items-center space-x-3">
+                                            <div class="w-8 h-8 rounded-xl bg-sky-500/10 text-sky-400 flex items-center justify-center font-bold text-xs border border-sky-500/20">AA</div>
+                                            <div>
+                                                <div class="font-semibold text-slate-200 group-hover:text-white transition-colors">Ali Ahmed</div>
+                                                <div class="text-[10px] text-slate-500 font-mono mt-0.5">ali@codedclouds.com</div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="p-4 font-mono text-sky-400 text-[11px]">HR Cluster (B Panel)</td>
+                                    <td class="p-4 text-right"><span class="px-2.5 py-0.5 rounded-md text-[9px] font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">Active</span></td>
+                                </tr>
+                                <tr class="hover:bg-slate-900/20 transition-colors group">
+                                    <td class="p-4">
+                                        <div class="flex items-center space-x-3">
+                                            <div class="w-8 h-8 rounded-xl bg-purple-500/10 text-purple-400 flex items-center justify-center font-bold text-xs border border-purple-500/20">ZK</div>
+                                            <div>
+                                                <div class="font-semibold text-slate-200 group-hover:text-white transition-colors">Zainab Khan</div>
+                                                <div class="text-[10px] text-slate-500 font-mono mt-0.5">zainab@codedclouds.com</div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="p-4 font-mono text-purple-400 text-[11px]">Design Cluster (C Panel)</td>
+                                    <td class="p-4 text-right"><span class="px-2.5 py-0.5 rounded-md text-[9px] font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">Active</span></td>
+                                </tr>
+                                <tr class="hover:bg-slate-900/20 transition-colors group">
+                                    <td class="p-4">
+                                        <div class="flex items-center space-x-3">
+                                            <div class="w-8 h-8 rounded-xl bg-amber-500/10 text-amber-400 flex items-center justify-center font-bold text-xs border border-amber-500/20">BU</div>
+                                            <div>
+                                                <div class="font-semibold text-slate-200 group-hover:text-white transition-colors">Bilal Umar</div>
+                                                <div class="text-[10px] text-slate-500 font-mono mt-0.5">bilal@codedclouds.com</div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="p-4 font-mono text-amber-400 text-[11px]">Dev Cluster (D Panel)</td>
+                                    <td class="p-4 text-right"><span class="px-2.5 py-0.5 rounded-md text-[9px] font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">Active</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
             </div>
-            <button type="button" onclick="alert('User Created Successfully!')" class="w-full bg-sky-500 p-2 rounded font-bold hover:bg-sky-600 transition">Add Employee</button>
-        </form>
+
+        </div>
     </div>
+
+    <script>
+        const canvas = document.getElementById('circuit-canvas');
+        const ctx = canvas.getContext('2d');
+
+        window.addEventListener('resize', resizeCanvas);
+        function resizeCanvas() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+        resizeCanvas();
+
+        class CircuitLine {
+            constructor() { this.reset(); }
+            reset() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.length = Math.random() * 80 + 40;
+                this.speed = Math.random() * 1.2 + 0.4;
+                this.direction = Math.random() > 0.5 ? 0 : 1; 
+                this.history = [];
+                this.maxHistory = Math.floor(Math.random() * 3) + 2;
+                this.opacity = Math.random() * 0.35 + 0.1;
+            }
+            update() {
+                this.history.push({ x: this.x, y: this.y });
+                if (this.history.length > this.maxHistory) this.history.shift();
+                if (this.direction === 0) this.x += this.speed; else this.y += this.speed;
+
+                if (Math.random() < 0.015 && this.history.length > 1) {
+                    this.direction = this.direction === 0 ? 1 : 0;
+                    if (Math.random() > 0.5) this.speed = -this.speed; 
+                }
+                if (this.x < 0 || this.x > canvas.width || this.y < 0 || this.y > canvas.height) this.reset();
+            }
+            draw() {
+                if (this.history.length < 2) return;
+                ctx.beginPath();
+                ctx.strokeStyle = `rgba(14, 165, 233, ${this.opacity})`;
+                ctx.lineWidth = 1.0;
+                ctx.moveTo(this.history[0].x, this.history[0].y);
+                for (let i = 1; i < this.history.length; i++) ctx.lineTo(this.history[i].x, this.history[i].y);
+                ctx.lineTo(this.x, this.y);
+                ctx.stroke();
+
+                if (Math.random() < 0.2) {
+                    ctx.beginPath();
+                    ctx.fillStyle = `rgba(56, 189, 248, ${this.opacity + 0.3})`;
+                    ctx.arc(this.x, this.y, 1.8, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+        }
+
+        const linesArray = [];
+        const maxLines = 40; 
+        for (let i = 0; i < maxLines; i++) linesArray.push(new CircuitLine());
+
+        function animate() {
+            ctx.fillStyle = 'rgba(2, 6, 23, 0.08)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            for (let i = 0; i < linesArray.length; i++) {
+                linesArray[i].update();
+                linesArray[i].draw();
+            }
+            requestAnimationFrame(animate);
+        }
+        animate();
+    </script>
 </body>
 </html>
