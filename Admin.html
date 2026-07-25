@@ -5,12 +5,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Coded Clouds — Admin Command Center</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js CDN for Visual Analytics -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap');
         body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #030712; }
         .panel-slider { transition: transform 0.7s cubic-bezier(0.2, 1, 0.2, 1); }
         
-        /* Glass Card Base with Smooth Transition */
+        /* Glass Card Base */
         .glass-card { 
             background: rgba(15, 23, 42, 0.35); 
             backdrop-filter: blur(12px); 
@@ -23,10 +25,8 @@
             transform: translateY(-2px);
         }
         
-        /* Cyber Neon Pulse for Inputs & Focus */
-        .cyber-input {
-            transition: all 0.3s ease;
-        }
+        /* Inputs & Focus Animations */
+        .cyber-input { transition: all 0.3s ease; }
         .cyber-input:focus {
             box-shadow: 0 0 15px rgba(14, 165, 233, 0.2);
             animation: borderPulse 2s infinite alternate;
@@ -37,23 +37,18 @@
             100% { border-color: rgba(56, 189, 248, 0.9); }
         }
 
-        /* Matrix Title Glow */
         @keyframes cyberGlow {
             0%, 100% { text-shadow: 0 0 4px rgba(56, 189, 248, 0.4); opacity: 0.9; }
             50% { text-shadow: 0 0 12px rgba(56, 189, 248, 0.8); opacity: 1; }
         }
         .matrix-glow { animation: cyberGlow 3s infinite; }
 
-        /* Custom File Input Upload Hover Effect */
-        .file-card-zone {
-            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-        }
+        .file-card-zone { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
         .file-card-zone:hover {
             background: rgba(14, 165, 233, 0.02);
             border-color: rgba(14, 165, 233, 0.3);
         }
         
-        /* Smooth Scrollbar Fixed */
         ::-webkit-scrollbar { width: 5px; height: 5px; }
         ::-webkit-scrollbar-track { background: transparent; }
         ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 99px; }
@@ -61,6 +56,7 @@
 </head>
 <body class="text-slate-200 flex min-h-screen overflow-hidden antialiased relative">
     
+    <!-- Background Overlay & Video -->
     <div class="absolute inset-0 w-full h-full overflow-hidden pointer-events-none z-0">
         <div class="absolute inset-0 bg-gradient-to-b from-slate-950/80 via-slate-950/90 to-slate-950 z-10"></div>
         <video autoplay loop muted playsinline class="w-full h-full object-cover opacity-20">
@@ -68,9 +64,10 @@
         </video>
     </div>
 
-    <div class="w-68 h-screen bg-slate-950/60 p-6 z-20 flex flex-col justify-between border-r border-slate-900/60 backdrop-blur-xl shrink-0 relative">
+    <!-- Sidebar Navigation -->
+    <div class="w-68 h-screen bg-slate-950/60 p-6 z-20 flex flex-col justify-between border-r border-slate-900/60 backdrop-blur-xl shrink-0 relative overflow-y-auto">
         <div>
-            <div class="flex items-center space-x-3 mb-10 px-1 group">
+            <div class="flex items-center space-x-3 mb-8 px-1 group cursor-pointer">
                 <div class="w-9 h-9 rounded-xl bg-slate-900/80 flex items-center justify-center border border-slate-800 shadow-md group-hover:border-sky-500/40 transition-all duration-300 overflow-hidden">
                     <img src="Logo.png" alt="Logo" class="w-7 h-7 object-contain group-hover:scale-110 group-hover:rotate-6 transition-transform duration-300">
                 </div>
@@ -80,11 +77,11 @@
                 </div>
             </div>
             
-            <p class="text-[9px] font-bold text-slate-500 uppercase tracking-widest px-3 mb-3">Navigation Matrix</p>
-            <ul class="space-y-1.5">
+            <p class="text-[9px] font-bold text-slate-500 uppercase tracking-widest px-3 mb-2">Navigation Matrix</p>
+            <ul class="space-y-1.5 mb-6">
                 <li>
-                   <button id="btn-dash" onclick="switchPanel('dashboard')" class="w-full text-left p-3 border-l-2 border-sky-500 bg-gradient-to-r from-sky-500/10 to-transparent rounded-r-xl font-medium text-white text-xs tracking-wide transition-all">
-                    Admin Dashboard
+                    <button id="btn-dash" onclick="switchPanel('dashboard')" class="w-full text-left p-3 border-l-2 border-sky-500 bg-gradient-to-r from-sky-500/10 to-transparent rounded-r-xl font-medium text-white text-xs tracking-wide transition-all">
+                        Admin Dashboard
                     </button>
                 </li>
                 <li>
@@ -93,9 +90,50 @@
                     </button>
                 </li>
             </ul>
+
+            <!-- Direct Portals Access Links -->
+            <p class="text-[9px] font-bold text-slate-500 uppercase tracking-widest px-3 mb-2">Direct Portals Access</p>
+            <ul class="space-y-1 text-xs">
+                <li>
+                    <button onclick="launchPortal('hr.html')" class="w-full text-left p-2.5 rounded-lg text-slate-400 hover:text-sky-400 hover:bg-slate-900/50 flex items-center justify-between transition-all group">
+                        <span class="flex items-center space-x-2">
+                            <span class="w-1.5 h-1.5 rounded-full bg-sky-400"></span>
+                            <span>HR Portal</span>
+                        </span>
+                        <span class="text-[10px] opacity-0 group-hover:opacity-100 transition-opacity">🚀</span>
+                    </button>
+                </li>
+                <li>
+                    <button onclick="launchPortal('designer.html')" class="w-full text-left p-2.5 rounded-lg text-slate-400 hover:text-purple-400 hover:bg-slate-900/50 flex items-center justify-between transition-all group">
+                        <span class="flex items-center space-x-2">
+                            <span class="w-1.5 h-1.5 rounded-full bg-purple-400"></span>
+                            <span>Design Portal</span>
+                        </span>
+                        <span class="text-[10px] opacity-0 group-hover:opacity-100 transition-opacity">🚀</span>
+                    </button>
+                </li>
+                <li>
+                    <button onclick="launchPortal('developer.html')" class="w-full text-left p-2.5 rounded-lg text-slate-400 hover:text-amber-400 hover:bg-slate-900/50 flex items-center justify-between transition-all group">
+                        <span class="flex items-center space-x-2">
+                            <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
+                            <span>Developer Portal</span>
+                        </span>
+                        <span class="text-[10px] opacity-0 group-hover:opacity-100 transition-opacity">🚀</span>
+                    </button>
+                </li>
+                <li>
+                    <button onclick="launchPortal('marketing.html')" class="w-full text-left p-2.5 rounded-lg text-slate-400 hover:text-emerald-400 hover:bg-slate-900/50 flex items-center justify-between transition-all group">
+                        <span class="flex items-center space-x-2">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                            <span>Marketing Portal</span>
+                        </span>
+                        <span class="text-[10px] opacity-0 group-hover:opacity-100 transition-opacity">🚀</span>
+                    </button>
+                </li>
+            </ul>
         </div>
 
-        <div class="border-t border-slate-900/60 pt-4 px-1">
+        <div class="border-t border-slate-900/60 pt-4 px-1 mt-6">
             <div class="flex items-center space-x-3 mb-4">
                 <div class="w-8 h-8 rounded-full bg-gradient-to-tr from-sky-500 to-blue-600 flex items-center justify-center font-bold text-xs text-white shadow-inner animate-pulse">AD</div>
                 <div>
@@ -107,45 +145,118 @@
         </div>
     </div>
 
+    <!-- Main Content Container -->
     <div class="flex-1 h-screen overflow-hidden relative z-10">
         <div id="panelWrapper" class="panel-slider flex w-[200%] h-full">
             
+            <!-- Dashboard View Panel -->
             <div class="w-1/2 h-full p-6 md:p-8 overflow-y-auto">
-                <div class="flex flex-col md:flex-row md:items-center justify-between mb-6 border-b border-slate-900/60 pb-4">
+                <div class="flex flex-col xl:flex-row xl:items-center justify-between mb-6 border-b border-slate-900/60 pb-4 gap-4">
                     <div>
                         <h1 class="text-xl font-bold tracking-tight text-white">Admin Dashboard</h1>
-                        <p class="text-slate-400 text-xs mt-0.5">Real-time infrastructure performance and structural integrity logs.</p>
+                        <p class="text-slate-400 text-xs mt-0.5">Real-time infrastructure performance, attendance logs, and cluster metrics.</p>
+                    </div>
+
+                    <!-- Filter Controls -->
+                    <div class="flex flex-wrap items-center gap-2 bg-slate-900/80 p-1.5 rounded-xl border border-slate-800">
+                        <div class="flex items-center space-x-1 pl-1">
+                            <span class="text-[9px] font-bold uppercase tracking-wider text-sky-400">Cluster:</span>
+                            <select id="dashClusterFilter" onchange="updateDashboardData()" class="bg-slate-950 border border-slate-800 text-xs font-medium text-slate-200 rounded-lg px-2.5 py-1 focus:outline-none focus:border-sky-500 cyber-input cursor-pointer">
+                                <option value="all">All Clusters (Overview)</option>
+                                <option value="hr">HR Cluster (B Panel)</option>
+                                <option value="design">Design Cluster (C Panel)</option>
+                                <option value="developer">Developer Cluster (D Panel)</option>
+                                <option value="marketing">Marketing Cluster (E Panel)</option>
+                            </select>
+                        </div>
+
+                        <div class="h-4 w-[1px] bg-slate-800 hidden sm:block"></div>
+
+                        <div class="flex items-center space-x-1">
+                            <span class="text-[9px] font-bold uppercase tracking-wider text-purple-400">Period:</span>
+                            <select id="dashTimeFilter" onchange="updateDashboardData()" class="bg-slate-950 border border-slate-800 text-xs font-medium text-slate-200 rounded-lg px-2.5 py-1 focus:outline-none focus:border-purple-500 cyber-input cursor-pointer">
+                                <option value="monthly">Monthly Progress (2026)</option>
+                                <option value="yearly">Yearly Historical (2021-2026)</option>
+                                <option value="weekly">Real-time Cycle (24h)</option>
+                            </select>
+                        </div>
+
+                        <div class="h-4 w-[1px] bg-slate-800 hidden sm:block"></div>
+
+                        <!-- Date Range Inputs -->
+                        <div class="flex items-center space-x-1">
+                            <input type="date" id="dateFrom" class="bg-slate-950 border border-slate-800 text-[10px] text-slate-300 rounded px-1.5 py-1 focus:outline-none focus:border-sky-500">
+                            <span class="text-[9px] text-slate-500">to</span>
+                            <input type="date" id="dateTo" class="bg-slate-950 border border-slate-800 text-[10px] text-slate-300 rounded px-1.5 py-1 focus:outline-none focus:border-sky-500">
+                        </div>
                     </div>
                 </div>
                 
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-                    <div class="glass-card p-4 rounded-xl relative overflow-hidden">
-                        <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Total Clusters</p>
-                        <p class="text-xl font-bold text-white mt-1">04</p>
+                <!-- KPI Cards -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5 mb-6">
+                    <div class="glass-card p-3.5 rounded-xl relative overflow-hidden">
+                        <p class="text-[9px] font-bold uppercase tracking-wider text-slate-400">Total Clusters</p>
+                        <p id="statClusters" class="text-lg font-bold text-white mt-0.5">04</p>
                     </div>
-                    <div class="glass-card p-4 rounded-xl relative overflow-hidden">
-                        <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Verified Personnel</p>
-                        <p class="text-xl font-bold text-white mt-1">182</p>
+                    <div class="glass-card p-3.5 rounded-xl relative overflow-hidden">
+                        <p class="text-[9px] font-bold uppercase tracking-wider text-slate-400">Verified Personnel</p>
+                        <p id="totalPersonnelCount" class="text-lg font-bold text-white mt-0.5">182</p>
                     </div>
-                    <div class="glass-card p-4 rounded-xl relative overflow-hidden">
-                        <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Security Gateways</p>
-                        <p class="text-xl font-bold text-white mt-1">99.98%</p>
+                    <div class="glass-card p-3.5 rounded-xl relative overflow-hidden">
+                        <p class="text-[9px] font-bold uppercase tracking-wider text-slate-400">Active Attendance</p>
+                        <p id="statAttendance" class="text-lg font-bold text-sky-400 mt-0.5">96.4%</p>
                     </div>
-                    <div class="glass-card p-4 rounded-xl relative overflow-hidden">
-                        <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Server Latency</p>
-                        <p class="text-xl font-bold text-emerald-400 mt-1">14 ms</p>
+                    <div class="glass-card p-3.5 rounded-xl relative overflow-hidden">
+                        <p class="text-[9px] font-bold uppercase tracking-wider text-slate-400">Pending Approvals</p>
+                        <p class="text-lg font-bold text-amber-400 mt-0.5">05 Requests</p>
+                    </div>
+                    <div class="glass-card p-3.5 rounded-xl relative overflow-hidden">
+                        <p class="text-[9px] font-bold uppercase tracking-wider text-slate-400">System Performance</p>
+                        <p id="statLatency" class="text-lg font-bold text-emerald-400 mt-0.5">99.8% Efficiency</p>
+                    </div>
+                </div>
+
+                <!-- Interactive Charts Grid -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 mb-6">
+                    <div class="lg:col-span-2 glass-card p-5 rounded-xl border border-slate-800/80">
+                        <div class="flex justify-between items-center mb-4">
+                            <div>
+                                <h3 id="lineChartTitle" class="text-xs font-bold text-white tracking-wide uppercase">System Activity & Progress</h3>
+                                <p id="lineChartSubTitle" class="text-[10px] text-slate-500 font-mono">Dynamic department activity tracking</p>
+                            </div>
+                        </div>
+                        <div class="h-60 relative w-full">
+                            <canvas id="trafficChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="lg:col-span-1 glass-card p-5 rounded-xl border border-slate-800/80 flex flex-col justify-between">
+                        <div class="mb-2">
+                            <h3 id="doughnutChartTitle" class="text-xs font-bold text-white tracking-wide uppercase">Cluster Allocation</h3>
+                            <p class="text-[10px] text-slate-500 font-mono">Resource allocation breakdown</p>
+                        </div>
+                        <div class="h-48 relative w-full flex items-center justify-center">
+                            <canvas id="clusterChart"></canvas>
+                        </div>
+                        <div class="mt-2 text-[10px] text-slate-400 font-mono text-center">
+                            Operational Status: <span id="statusIndicatorText" class="text-emerald-400 font-bold">OPTIMAL</span>
+                        </div>
                     </div>
                 </div>
             </div>
 
+            <!-- Employee Management View Panel -->
             <div class="w-1/2 h-full p-6 md:p-8 overflow-y-auto flex flex-col justify-start">
-                <div class="mb-5 border-b border-slate-900/60 pb-4">
-                    <h1 class="text-xl font-bold tracking-tight text-white">Employee Management</h1>
-                    <p class="text-slate-400 text-xs mt-0.5">Create, authorize, and audit corporate employee directory slots.</p>
+                <div class="mb-5 border-b border-slate-900/60 pb-4 flex justify-between items-center">
+                    <div>
+                        <h1 class="text-xl font-bold tracking-tight text-white">Employee Directory</h1>
+                        <p class="text-slate-400 text-xs mt-0.5">Create, view, modify and manage employee records.</p>
+                    </div>
                 </div>
 
                 <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start w-full">
                     
+                    <!-- Employee Creation Form -->
                     <div class="lg:col-span-5 bg-slate-950/40 backdrop-blur-md border border-slate-900 p-4 rounded-xl relative overflow-hidden shadow-2xl transition-all duration-300">
                         <div class="absolute top-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-sky-500/40 to-transparent animate-pulse"></div>
                         
@@ -153,34 +264,34 @@
                             <span>ADD EMPLOYEE</span>
                         </h3>
                         
-                        <form class="space-y-3" enctype="multipart/form-data">
+                        <form id="addEmployeeForm" onsubmit="handleFormSubmit(event)" class="space-y-3" enctype="multipart/form-data">
                             <div>
                                 <label class="block text-[9px] font-medium text-slate-400 mb-1 uppercase tracking-wider">Full Name</label>
-                                <input type="text" placeholder="Enter full name" required class="cyber-input w-full px-3 py-2 bg-slate-900/40 border border-slate-800/80 rounded-xl text-white focus:outline-none focus:ring-1 focus:ring-sky-500/10 text-xs placeholder-slate-600">
+                                <input type="text" id="empName" placeholder="Enter full name" required class="cyber-input w-full px-3 py-2 bg-slate-900/40 border border-slate-800/80 rounded-xl text-white focus:outline-none focus:ring-1 focus:ring-sky-500/10 text-xs placeholder-slate-600">
                             </div>
 
                             <div>
                                 <label class="block text-[9px] font-medium text-slate-400 mb-1 uppercase tracking-wider">Identity Email</label>
-                                <input type="email" placeholder="employee@codedclouds.com" required class="cyber-input w-full px-3 py-2 bg-slate-900/40 border border-slate-800/80 rounded-xl text-white focus:outline-none focus:ring-1 focus:ring-sky-500/10 text-xs placeholder-slate-600">
+                                <input type="email" id="empEmail" placeholder="employee@codedclouds.com" required class="cyber-input w-full px-3 py-2 bg-slate-900/40 border border-slate-800/80 rounded-xl text-white focus:outline-none focus:ring-1 focus:ring-sky-500/10 text-xs placeholder-slate-600">
                             </div>
 
                             <div>
                                 <label class="block text-[9px] font-medium text-slate-400 mb-1 uppercase tracking-wider">Phone Number</label>
-                                <input type="tel" placeholder="+92 300 1234567" required class="cyber-input w-full px-3 py-2 bg-slate-900/40 border border-slate-800/80 rounded-xl text-white focus:outline-none focus:ring-1 focus:ring-sky-500/10 text-xs placeholder-slate-600">
+                                <input type="tel" id="empPhone" placeholder="+92 300 1234567" required class="cyber-input w-full px-3 py-2 bg-slate-900/40 border border-slate-800/80 rounded-xl text-white focus:outline-none focus:ring-1 focus:ring-sky-500/10 text-xs placeholder-slate-600">
                             </div>
 
                             <div>
                                 <label class="block text-[9px] font-medium text-slate-400 mb-1 uppercase tracking-wider">Initial Token Key (Password)</label>
-                                <input type="password" placeholder="••••••••" required class="cyber-input w-full px-3 py-2 bg-slate-900/40 border border-slate-800/80 rounded-xl text-white focus:outline-none focus:ring-1 focus:ring-sky-500/10 text-xs placeholder-slate-600">
+                                <input type="password" id="empPass" placeholder="••••••••" required class="cyber-input w-full px-3 py-2 bg-slate-900/40 border border-slate-800/80 rounded-xl text-white focus:outline-none focus:ring-1 focus:ring-sky-500/10 text-xs placeholder-slate-600">
                             </div>
 
                             <div>
                                 <label class="block text-[9px] font-medium text-slate-400 mb-1 uppercase tracking-wider">Cluster Allocation</label>
                                 <select id="clusterSelect" class="cyber-input w-full px-3 py-2 bg-slate-900/40 border border-slate-800/80 rounded-xl text-slate-300 focus:outline-none text-xs">
-                                    <option value="hr.html" class="bg-slate-950">HR Cluster (B Panel)</option>
-                                    <option value="designer.html" class="bg-slate-950">Design Cluster (C Panel)</option>
-                                    <option value="developer.html" class="bg-slate-950">Developer Cluster (D Panel)</option>
-                                    <option value="marketing.html" class="bg-slate-950">Marketing Cluster (E Panel)</option>
+                                    <option value="HR Cluster (B Panel)|hr.html|sky" class="bg-slate-950">HR Cluster (B Panel)</option>
+                                    <option value="Design Cluster (C Panel)|designer.html|purple" class="bg-slate-950">Design Cluster (C Panel)</option>
+                                    <option value="Developer Cluster (D Panel)|developer.html|amber" class="bg-slate-950">Developer Cluster (D Panel)</option>
+                                    <option value="Marketing Cluster (E Panel)|marketing.html|emerald" class="bg-slate-950">Marketing Cluster (E Panel)</option>
                                 </select>
                             </div>
 
@@ -188,7 +299,6 @@
                                 <label class="block text-[9px] font-bold text-sky-400 mb-2.5 uppercase tracking-wider">Verification Matrix Documents</label>
                                 
                                 <div class="space-y-3">
-                                    
                                     <div class="file-card-zone p-2.5 bg-slate-950/40 border border-slate-900 rounded-xl transition-all relative">
                                         <div class="flex justify-between items-center mb-1.5">
                                             <label class="block text-[9px] font-medium text-slate-400 uppercase tracking-wider">CNIC (PDF/Image)</label>
@@ -218,73 +328,73 @@
                                         <button type="button" onclick="document.getElementById('exp-input').click()" class="bg-sky-500/10 hover:bg-sky-500/20 border border-sky-500/30 text-sky-400 text-[10px] font-bold px-3 py-1.5 rounded-lg cursor-pointer transition-all">Choose File</button>
                                         <p id="exp-status" class="text-[9px] text-slate-500 font-mono mt-1.5 italic">No file selected</p>
                                     </div>
-
                                 </div>
                             </div>
 
-                            <button type="button" onclick="redirectUser()" class="w-full bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 p-2.5 rounded-xl text-white font-bold text-[10px] uppercase tracking-widest transition-all duration-300 shadow-lg shadow-sky-500/10 hover:shadow-sky-500/20 hover:scale-[1.01] active:scale-[0.98] mt-4">
+                            <button type="submit" class="w-full bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 p-2.5 rounded-xl text-white font-bold text-[10px] uppercase tracking-widest transition-all duration-300 shadow-lg shadow-sky-500/10 hover:shadow-sky-500/20 hover:scale-[1.01] active:scale-[0.98] mt-4">
                                 ADD EMPLOYEE
                             </button>
                         </form>
                     </div>
 
+                    <!-- Directory Table -->
                     <div class="lg:col-span-7 glass-card rounded-xl overflow-hidden shadow-2xl">
                         <div class="p-3 bg-slate-950/40 border-b border-slate-900 flex justify-between items-center gap-4">
-                            <div class="relative w-full max-w-[180px]">
-                                <input type="text" placeholder="Search employee..." class="cyber-input w-full bg-slate-900/60 border border-slate-800/80 pl-7 pr-3 py-1.5 rounded-lg text-[11px] text-white focus:outline-none transition-all placeholder-slate-600">
+                            <div class="relative w-full max-w-[200px]">
+                                <input type="text" id="searchInput" onkeyup="filterDirectory()" placeholder="Search employee..." class="cyber-input w-full bg-slate-900/60 border border-slate-800/80 pl-7 pr-3 py-1.5 rounded-lg text-[11px] text-white focus:outline-none transition-all placeholder-slate-600">
                                 <span class="absolute left-2.5 top-2.5 text-[10px] opacity-30">🔍</span>
                             </div>
-                            <span class="bg-emerald-500/10 text-emerald-400 text-[9px] font-semibold px-2.5 py-0.5 rounded-full font-mono border border-emerald-500/20 shrink-0 animate-pulse">03 ACTIVE</span>
                         </div>
                         
                         <div class="overflow-x-auto">
-                            <table class="w-full text-left border-collapse">
+                            <table id="empTable" class="w-full text-left border-collapse">
                                 <thead>
                                     <tr class="bg-slate-950/80 text-slate-400 text-[9px] font-bold uppercase tracking-wider border-b border-slate-900">
                                         <th class="p-3">Employee Profile</th>
-                                        <th class="p-3">Assigned Cluster</th>
-                                        <th class="p-3 text-right">Status</th>
+                                        <th class="p-3">Cluster</th>
+                                        <th class="p-3 text-center">Actions</th>
                                     </tr>
                                 </thead>
-                                <tbody class="text-xs divide-y divide-slate-900/40">
+                                <tbody id="employeeTableBody" class="text-xs divide-y divide-slate-900/40">
                                     <tr class="hover:bg-slate-900/40 transition-colors group">
                                         <td class="p-3">
                                             <div class="flex items-center space-x-2.5">
-                                                <div class="w-7 h-7 rounded-lg bg-sky-500/10 text-sky-400 flex items-center justify-center font-bold text-[10px] border border-sky-500/20 group-hover:scale-105 transition-transform">AA</div>
+                                                <div class="w-7 h-7 rounded-lg bg-sky-500/10 text-sky-400 flex items-center justify-center font-bold text-[10px] border border-sky-500/20">AA</div>
                                                 <div>
-                                                    <div class="font-semibold text-slate-200 group-hover:text-sky-400 transition-colors">Ali Ahmed</div>
-                                                    <div class="text-[9px] text-slate-500 font-mono">ali@codedclouds.com</div>
+                                                    <div class="font-semibold text-slate-200 group-hover:text-sky-400 transition-colors name-field">Ali Ahmed</div>
+                                                    <div class="text-[9px] text-slate-500 font-mono email-field">ali@codedclouds.com</div>
                                                 </div>
                                             </div>
                                         </td>
                                         <td class="p-3 font-mono text-sky-400 text-[10px]">HR Cluster (B Panel)</td>
-                                        <td class="p-3 text-right"><span class="px-2 py-0.5 rounded-md text-[9px] font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">Active</span></td>
+                                        <td class="p-3 text-center">
+                                            <div class="flex items-center justify-center space-x-1.5">
+                                                <button onclick="launchPortal('hr.html')" title="Portal Access" class="p-1 hover:bg-slate-800 rounded text-slate-400 hover:text-emerald-400 transition-all text-xs">🚀</button>
+                                                <button onclick="viewEmployee('Ali Ahmed', 'ali@codedclouds.com', 'HR Cluster (B Panel)')" title="View Profile" class="p-1 hover:bg-slate-800 rounded text-slate-400 hover:text-sky-400 transition-all text-xs">👁️</button>
+                                                <button onclick="editEmployee(this)" title="Edit Credentials" class="p-1 hover:bg-slate-800 rounded text-slate-400 hover:text-amber-400 transition-all text-xs">✏️</button>
+                                                <button onclick="deleteEmployee(this)" title="Remove Record" class="p-1 hover:bg-slate-800 rounded text-slate-400 hover:text-red-400 transition-all text-xs">🗑️</button>
+                                            </div>
+                                        </td>
                                     </tr>
                                     <tr class="hover:bg-slate-900/40 transition-colors group">
                                         <td class="p-3">
                                             <div class="flex items-center space-x-2.5">
-                                                <div class="w-7 h-7 rounded-lg bg-purple-500/10 text-purple-400 flex items-center justify-center font-bold text-[10px] border border-purple-500/20 group-hover:scale-105 transition-transform">ZK</div>
+                                                <div class="w-7 h-7 rounded-lg bg-purple-500/10 text-purple-400 flex items-center justify-center font-bold text-[10px] border border-purple-500/20">ZK</div>
                                                 <div>
-                                                    <div class="font-semibold text-slate-200 group-hover:text-purple-400 transition-colors">Zainab Khan</div>
-                                                    <div class="text-[9px] text-slate-500 font-mono">zainab@codedclouds.com</div>
+                                                    <div class="font-semibold text-slate-200 group-hover:text-purple-400 transition-colors name-field">Zainab Khan</div>
+                                                    <div class="text-[9px] text-slate-500 font-mono email-field">zainab@codedclouds.com</div>
                                                 </div>
                                             </div>
                                         </td>
                                         <td class="p-3 font-mono text-purple-400 text-[10px]">Design Cluster (C Panel)</td>
-                                        <td class="p-3 text-right"><span class="px-2 py-0.5 rounded-md text-[9px] font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">Active</span></td>
-                                    </tr>
-                                    <tr class="hover:bg-slate-900/40 transition-colors group">
-                                        <td class="p-3">
-                                            <div class="flex items-center space-x-2.5">
-                                                <div class="w-7 h-7 rounded-lg bg-amber-500/10 text-amber-400 flex items-center justify-center font-bold text-[10px] border border-amber-500/20 group-hover:scale-105 transition-transform">BU</div>
-                                                <div>
-                                                    <div class="font-semibold text-slate-200 group-hover:text-amber-400 transition-colors">Bilal Umar</div>
-                                                    <div class="text-[9px] text-slate-500 font-mono">bilal@codedclouds.com</div>
-                                                </div>
+                                        <td class="p-3 text-center">
+                                            <div class="flex items-center justify-center space-x-1.5">
+                                                <button onclick="launchPortal('designer.html')" title="Portal Access" class="p-1 hover:bg-slate-800 rounded text-slate-400 hover:text-emerald-400 transition-all text-xs">🚀</button>
+                                                <button onclick="viewEmployee('Zainab Khan', 'zainab@codedclouds.com', 'Design Cluster (C Panel)')" title="View Profile" class="p-1 hover:bg-slate-800 rounded text-slate-400 hover:text-sky-400 transition-all text-xs">👁️</button>
+                                                <button onclick="editEmployee(this)" title="Edit Credentials" class="p-1 hover:bg-slate-800 rounded text-slate-400 hover:text-amber-400 transition-all text-xs">✏️</button>
+                                                <button onclick="deleteEmployee(this)" title="Remove Record" class="p-1 hover:bg-slate-800 rounded text-slate-400 hover:text-red-400 transition-all text-xs">🗑️</button>
                                             </div>
                                         </td>
-                                        <td class="p-3 font-mono text-amber-400 text-[10px]">Dev Cluster (D Panel)</td>
-                                        <td class="p-3 text-right"><span class="px-2 py-0.5 rounded-md text-[9px] font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">Active</span></td>
                                     </tr>
                                 </tbody>
                             </table>
@@ -297,65 +407,208 @@
         </div>
     </div>
 
+    <!-- Employee View Profile Modal -->
+    <div id="profileModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-md z-50 flex items-center justify-center hidden p-4">
+        <div class="bg-slate-900 border border-slate-800 w-full max-w-md rounded-2xl p-6 shadow-2xl relative">
+            <h3 class="text-sm font-bold text-white uppercase tracking-wider mb-4 border-b border-slate-800 pb-2">Employee Detail Profile</h3>
+            <div class="space-y-3 text-xs">
+                <div><span class="text-slate-500 uppercase font-mono text-[10px] block">Full Name</span><p id="modalName" class="text-white font-semibold text-sm"></p></div>
+                <div><span class="text-slate-500 uppercase font-mono text-[10px] block">Email Identifier</span><p id="modalEmail" class="text-sky-400 font-mono"></p></div>
+                <div><span class="text-slate-500 uppercase font-mono text-[10px] block">Assigned Cluster</span><p id="modalCluster" class="text-purple-400 font-mono"></p></div>
+            </div>
+            <button onclick="closeModal()" class="mt-6 w-full bg-slate-800 hover:bg-slate-700 text-slate-200 py-2 rounded-xl text-xs font-bold uppercase transition-all">Close</button>
+        </div>
+    </div>
+
+    <!-- JavaScript Core Script -->
     <script>
-        // Custom redirection based on selected dropdown value
-        function redirectUser() {
-            const selectBox = document.getElementById('clusterSelect');
-            const selectedPage = selectBox.value;
-            
-            alert('Employee successfully updated on the matrix network.');
-            
-            // Redirect to the selected cluster page
-            window.location.href = selectedPage;
-        }
-
-        // File Upload System Monitor & Custom UI Manager
-        function handleFileChange(prefix) {
-            const input = document.getElementById(`${prefix}-input`);
-            const statusText = document.getElementById(`${prefix}-status`);
-            const clearBtn = document.getElementById(`${prefix}-clear`);
-            
-            if (input.files && input.files.length > 0) {
-                const fileName = input.files[0].name;
-                statusText.innerText = `✔ Loaded: ${fileName.length > 22 ? fileName.substring(0, 20) + '...' : fileName}`;
-                statusText.className = "text-[9px] text-emerald-400 font-mono mt-1.5 font-medium";
-                clearBtn.classList.remove('hidden'); 
-            }
-        }
-
-        function clearFile(prefix) {
-            const input = document.getElementById(`${prefix}-input`);
-            const statusText = document.getElementById(`${prefix}-status`);
-            const clearBtn = document.getElementById(`${prefix}-clear`);
-            
-            input.value = ""; 
-            statusText.innerText = "No file selected";
-            statusText.className = "text-[9px] text-slate-500 font-mono mt-1.5 italic";
-            clearBtn.classList.add('hidden'); 
-        }
-
-        // Panel Navigation Matrix Controller
-        function switchPanel(panelName) {
+        // Panel Switching
+        function switchPanel(panel) {
             const wrapper = document.getElementById('panelWrapper');
             const btnDash = document.getElementById('btn-dash');
             const btnCreate = document.getElementById('btn-create');
 
-            const activeStyle = "w-full text-left flex items-center justify-between bg-gradient-to-r from-sky-500/10 to-transparent border-l-2 border-sky-500 p-3 rounded-r-xl font-medium transition-all text-white text-xs tracking-wide group";
-            const inactiveStyle = "w-full text-left flex items-center space-x-3 p-3 hover:bg-slate-900/40 border-l-2 border-transparent hover:border-slate-700 rounded-r-xl text-slate-400 hover:text-slate-200 font-medium transition-all text-xs tracking-wide group";
-
-            if (panelName === 'dashboard') {
+            if (panel === 'dashboard') {
                 wrapper.style.transform = 'translateX(0%)';
-                btnDash.className = activeStyle;
-                btnCreate.className = inactiveStyle;
-                btnDash.innerHTML = `Admin Dashboard`;
-                btnCreate.innerHTML = `<span>Add Employee</span>`;
-            } else if (panelName === 'create') {
+                btnDash.className = "w-full text-left p-3 border-l-2 border-sky-500 bg-gradient-to-r from-sky-500/10 to-transparent rounded-r-xl font-medium text-white text-xs tracking-wide transition-all";
+                btnCreate.className = "w-full text-left flex items-center space-x-1 p-3 hover:bg-slate-900/40 border-l-2 border-transparent hover:border-slate-700 rounded-r-xl text-slate-400 hover:text-slate-200 font-medium transition-all text-xs tracking-wide group";
+            } else {
                 wrapper.style.transform = 'translateX(-50%)';
-                btnCreate.className = activeStyle;
-                btnDash.className = inactiveStyle;
-                btnDash.innerHTML = `Admin Dashboard`;
+                btnCreate.className = "w-full text-left p-3 border-l-2 border-sky-500 bg-gradient-to-r from-sky-500/10 to-transparent rounded-r-xl font-medium text-white text-xs tracking-wide transition-all";
+                btnDash.className = "w-full text-left flex items-center space-x-1 p-3 hover:bg-slate-900/40 border-l-2 border-transparent hover:border-slate-700 rounded-r-xl text-slate-400 hover:text-slate-200 font-medium transition-all text-xs tracking-wide group";
             }
         }
+
+        // Direct Portal Launch
+        function launchPortal(url) {
+            window.location.href = url;
+        }
+
+        // File Handler
+        function handleFileChange(type) {
+            const input = document.getElementById(`${type}-input`);
+            const status = document.getElementById(`${type}-status`);
+            const clearBtn = document.getElementById(`${type}-clear`);
+
+            if (input.files && input.files[0]) {
+                status.textContent = input.files[0].name;
+                status.className = "text-[9px] text-sky-400 font-mono mt-1.5 font-bold truncate";
+                clearBtn.classList.remove('hidden');
+            }
+        }
+
+        function clearFile(type) {
+            const input = document.getElementById(`${type}-input`);
+            const status = document.getElementById(`${type}-status`);
+            const clearBtn = document.getElementById(`${type}-clear`);
+
+            input.value = '';
+            status.textContent = "No file selected";
+            status.className = "text-[9px] text-slate-500 font-mono mt-1.5 italic";
+            clearBtn.classList.add('hidden');
+        }
+
+        // Handle Add Employee Form
+        function handleFormSubmit(e) {
+            e.preventDefault();
+            const name = document.getElementById('empName').value;
+            const email = document.getElementById('empEmail').value;
+            const selectVal = document.getElementById('clusterSelect').value.split('|');
+            const clusterName = selectVal[0];
+            const portalPage = selectVal[1];
+            const color = selectVal[2];
+
+            const initials = name.split(' ').map(n => n[0]).join('').toUpperCase().substring(0, 2) || 'EM';
+
+            const tbody = document.getElementById('employeeTableBody');
+            const row = document.createElement('tr');
+            row.className = "hover:bg-slate-900/40 transition-colors group";
+            row.innerHTML = `
+                <td class="p-3">
+                    <div class="flex items-center space-x-2.5">
+                        <div class="w-7 h-7 rounded-lg bg-${color}-500/10 text-${color}-400 flex items-center justify-center font-bold text-[10px] border border-${color}-500/20">${initials}</div>
+                        <div>
+                            <div class="font-semibold text-slate-200 group-hover:text-${color}-400 transition-colors name-field">${name}</div>
+                            <div class="text-[9px] text-slate-500 font-mono email-field">${email}</div>
+                        </div>
+                    </div>
+                </td>
+                <td class="p-3 font-mono text-${color}-400 text-[10px]">${clusterName}</td>
+                <td class="p-3 text-center">
+                    <div class="flex items-center justify-center space-x-1.5">
+                        <button onclick="launchPortal('${portalPage}')" title="Portal Access" class="p-1 hover:bg-slate-800 rounded text-slate-400 hover:text-emerald-400 transition-all text-xs">🚀</button>
+                        <button onclick="viewEmployee('${name}', '${email}', '${clusterName}')" title="View Profile" class="p-1 hover:bg-slate-800 rounded text-slate-400 hover:text-sky-400 transition-all text-xs">👁️</button>
+                        <button onclick="editEmployee(this)" title="Edit Credentials" class="p-1 hover:bg-slate-800 rounded text-slate-400 hover:text-amber-400 transition-all text-xs">✏️</button>
+                        <button onclick="deleteEmployee(this)" title="Remove Record" class="p-1 hover:bg-slate-800 rounded text-slate-400 hover:text-red-400 transition-all text-xs">🗑️</button>
+                    </div>
+                </td>
+            `;
+            tbody.prepend(row);
+            document.getElementById('addEmployeeForm').reset();
+            clearFile('cnic');
+            clearFile('degree');
+            clearFile('exp');
+            alert('Employee record successfully created!');
+        }
+
+        // Table Search/Filter
+        function filterDirectory() {
+            const input = document.getElementById('searchInput').value.toLowerCase();
+            const rows = document.querySelectorAll('#employeeTableBody tr');
+
+            rows.forEach(row => {
+                const name = row.querySelector('.name-field')?.textContent.toLowerCase() || '';
+                const email = row.querySelector('.email-field')?.textContent.toLowerCase() || '';
+                if (name.includes(input) || email.includes(input)) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        }
+
+        // Actions
+        function deleteEmployee(btn) {
+            if (confirm('Are you sure you want to remove this employee record?')) {
+                btn.closest('tr').remove();
+            }
+        }
+
+        function editEmployee(btn) {
+            const row = btn.closest('tr');
+            const nameField = row.querySelector('.name-field');
+            const newName = prompt('Edit Employee Name:', nameField.textContent);
+            if (newName) nameField.textContent = newName;
+        }
+
+        function viewEmployee(name, email, cluster) {
+            document.getElementById('modalName').textContent = name;
+            document.getElementById('modalEmail').textContent = email;
+            document.getElementById('modalCluster').textContent = cluster;
+            document.getElementById('profileModal').classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('profileModal').classList.add('hidden');
+        }
+
+        // Charts Initialization
+        let trafficChart, clusterChart;
+
+        function initCharts() {
+            const ctx1 = document.getElementById('trafficChart').getContext('2d');
+            trafficChart = new Chart(ctx1, {
+                type: 'line',
+                data: {
+                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul'],
+                    datasets: [{
+                        label: 'Cluster Performance Index',
+                        data: [65, 78, 90, 81, 95, 88, 98],
+                        borderColor: '#38bdf8',
+                        backgroundColor: 'rgba(56, 189, 248, 0.1)',
+                        fill: true,
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        x: { grid: { color: 'rgba(51, 65, 85, 0.2)' }, ticks: { color: '#64748b', font: { size: 10 } } },
+                        y: { grid: { color: 'rgba(51, 65, 85, 0.2)' }, ticks: { color: '#64748b', font: { size: 10 } } }
+                    }
+                }
+            });
+
+            const ctx2 = document.getElementById('clusterChart').getContext('2d');
+            clusterChart = new Chart(ctx2, {
+                type: 'doughnut',
+                data: {
+                    labels: ['HR', 'Design', 'Developer', 'Marketing'],
+                    datasets: [{
+                        data: [25, 30, 35, 10],
+                        backgroundColor: ['#38bdf8', '#c084fc', '#fbbf24', '#34d399'],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { position: 'bottom', labels: { color: '#94a3b8', font: { size: 10 } } } },
+                    cutout: '70%'
+                }
+            });
+        }
+
+        function updateDashboardData() {
+            if (trafficChart) {
+                trafficChart.data.datasets[0].data = Array.from({length: 7}, () => Math.floor(Math.random() * 40) + 60);
+                trafficChart.update();
+            }
+        }
+
+        window.onload = initCharts;
     </script>
 </body>
 </html>
