@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Coded Clouds - Leave Requests</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        html, body {
+            height: 100vh !important;
+            max-height: 100vh !important;
+            overflow: hidden !important;
+        }
+
+        /* Fluid Animation Framework */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .fade-in-row {
+            animation: fadeIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        /* 4 Metrics Cards Custom Unique Color Glow & Lift Transitions */
+        .metric-card {
+            transition: all 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+        
+        /* Card 1: Total - Blue Glow */
+        .card-total:hover {
+            transform: translateY(-6px);
+            border-color: rgba(59, 130, 246, 0.6) !important;
+            box-shadow: 0 12px 24px -6px rgba(59, 130, 246, 0.25), 0 0 20px 2px rgba(59, 130, 246, 0.35);
+            background-color: rgba(59, 130, 246, 0.04) !important;
+        }
+        
+        /* Card 2: Pending - Amber Glow */
+        .card-pending:hover {
+            transform: translateY(-6px);
+            border-color: rgba(245, 158, 11, 0.6) !important;
+            box-shadow: 0 12px 24px -6px rgba(245, 158, 11, 0.25), 0 0 20px 2px rgba(245, 158, 11, 0.35);
+            background-color: rgba(245, 158, 11, 0.04) !important;
+        }
+
+        /* Card 3: Approved - Emerald Glow */
+        .card-approved:hover {
+            transform: translateY(-6px);
+            border-color: rgba(16, 185, 129, 0.6) !important;
+            box-shadow: 0 12px 24px -6px rgba(16, 185, 129, 0.25), 0 0 20px 2px rgba(16, 185, 129, 0.35);
+            background-color: rgba(16, 185, 129, 0.04) !important;
+        }
+
+        /* Card 4: Rejected - Red Glow */
+        .card-rejected:hover {
+            transform: translateY(-6px);
+            border-color: rgba(239, 68, 68, 0.6) !important;
+            box-shadow: 0 12px 24px -6px rgba(239, 68, 68, 0.25), 0 0 20px 2px rgba(239, 68, 68, 0.35);
+            background-color: rgba(239, 68, 68, 0.04) !important;
+        }
+
+        /* Buttons Premium Ambient Glows */
+        .glow-btn-blue {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .glow-btn-blue:hover, .glow-btn-blue:active {
+            box-shadow: 0 0 15px rgba(59, 130, 246, 0.6), inset 0 0 8px rgba(59, 130, 246, 0.3);
+            transform: translateY(-1px);
+        }
+        .glow-btn-emerald:hover { box-shadow: 0 0 15px rgba(16, 185, 129, 0.6); transform: translateY(-1px); }
+        .glow-btn-red:hover { box-shadow: 0 0 15px rgba(239, 68, 68, 0.6); transform: translateY(-1px); }
+
+        /* Table Row Interactive Lift & Neon Shadow States */
+        .clickable-row {
+            transition: all 0.3s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+        .clickable-row:hover {
+            background-color: rgba(15, 23, 42, 0.6) !important;
+        }
+        .clickable-row.row-active-click {
+            transform: translateY(-3px) scale(1.004);
+            background-color: rgba(6, 182, 212, 0.08) !important; /* Premium Cyan shade */
+            border-color: rgba(6, 182, 212, 0.5) !important;
+            box-shadow: 0 8px 20px -4px rgba(6, 182, 212, 0.2), 0 0 15px 1px rgba(6, 182, 212, 0.25) !important;
+            z-index: 30;
+            position: relative;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 5px; }
+        ::-webkit-scrollbar-track { background: rgba(11, 19, 41, 0.5); }
+        ::-webkit-scrollbar-thumb { background: rgba(51, 65, 85, 0.5); border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(59, 130, 246, 0.5); }
+    </style>
+</head>
+<body class="bg-[#030712] text-slate-100 font-sans antialiased flex h-screen max-h-screen overflow-hidden relative">
+
+    <!-- Ambient Grid Background Layer -->
+    <div class="absolute inset-0 w-full h-full overflow-hidden z-0 pointer-events-none opacity-20">
+        <video autoplay loop muted playsinline preload="auto" class="w-full h-full object-cover">
+            <source src="BG-tec.mp4" type="video/mp4">
+        </video>
+        <div class="absolute inset-0 bg-[#030712]/95" style="background-image: linear-gradient(rgba(15, 23, 42, 0.3) 1px, transparent 1px), linear-gradient(90deg, rgba(15, 23, 42, 0.3) 1px, transparent 1px); background-size: 20px 20px;"></div>
+    </div>
+
+    <!-- 1. NAVIGATION SIDEBAR -->
+    <div class="w-64 bg-[#090f1f] border-r border-slate-800/80 flex flex-col justify-between h-full relative z-10 shrink-0">
+        <div>
+            <div class="p-6 border-b border-slate-800/60 flex items-center space-x-3">
+                <div class="w-9 h-9 bg-slate-950 border border-slate-800 rounded-xl flex items-center justify-center shadow-inner">
+                    <img src="Logo.png" alt="Coded Clouds" class="w-6 h-6 object-contain">
+                </div>
+                <div>
+                    <span class="text-sm font-bold tracking-wider text-slate-100 block uppercase">Coded Clouds</span>
+                    <span class="text-[10px] font-mono tracking-widest text-blue-400 block uppercase mt-0.5">HR Portal</span>
+                </div>
+            </div>
+            
+            <div class="px-4 pt-6">
+                <p class="text-[10px] font-bold text-slate-500 uppercase tracking-widest px-4 mb-2">Navigation Menu</p>
+                <nav class="space-y-1">
+                    <a href="hr.html" class="block px-4 py-2 text-xs font-semibold text-slate-400 hover:bg-slate-800/40 hover:text-slate-200 rounded-md transition-all">Staff Directory</a>
+                    <a href="leaves.html" class="block px-4 py-2 text-xs font-semibold text-blue-400 bg-blue-950/30 border-l-2 border-blue-500 rounded-r-md transition-all">Leave Requests</a>
+                    <a href="payroll.html" class="block px-4 py-2 text-xs font-semibold text-slate-400 hover:bg-slate-800/40 hover:text-slate-200 rounded-md transition-all">Payroll Systems</a>
+                    <a href="performance.html" class="block px-4 py-2 text-xs font-semibold text-slate-400 hover:bg-slate-800/40 hover:text-slate-200 rounded-md transition-all">Performance Logs</a>
+                </nav>
+            </div>
+        </div>
+
+        <div class="p-4 border-t border-slate-800/60 bg-[#050a16]">
+            <div class="mb-4 px-2 flex items-center space-x-3">
+                <div class="w-8 h-8 rounded-full bg-blue-600 flex items-center justify-center text-xs font-bold text-white shadow-md">SK</div>
+                <div>
+                    <p class="text-xs font-bold text-slate-200">Sarah Khan</p>
+                    <p class="text-[10px] text-slate-500">HR Administrator</p>
+                </div>
+            </div>
+            <a href="login.html" class="block w-full text-center border border-red-950/60 text-red-400 hover:bg-red-500 hover:text-white text-[11px] font-bold tracking-wider uppercase py-2 rounded transition-all duration-300">
+                Logout
+            </a>
+        </div>
+    </div>
+
+    <!-- 2. MAIN CENTER CONSOLE -->
+    <div class="flex-1 flex flex-col h-screen max-h-screen overflow-hidden relative z-10 bg-transparent">
+        
+        <header class="bg-[#090f1f]/60 border-b border-slate-800/60 px-8 py-4 shrink-0 flex justify-between items-center">
+            <div>
+                <h1 class="text-lg font-bold text-slate-100 tracking-tight">Leave Management</h1>
+                <p class="text-xs text-slate-400 mt-0.5">Review, approve, or reject organization-wide leave applications.</p>
+            </div>
+        </header>
+
+        <main class="p-6 space-y-5 flex flex-col justify-start flex-1 overflow-hidden">
+            
+            <!-- Metric Counter Matrix Grid (With Dynamic Progress Lines) -->
+            <div class="grid grid-cols-4 gap-4 shrink-0">
+                <!-- Total Applications - Blue -->
+                <div class="metric-card card-total bg-[#090f1f]/80 border border-slate-800/60 p-4 rounded-xl flex flex-col justify-between cursor-pointer min-h-[90px]">
+                    <div class="flex items-center justify-between w-full">
+                        <div>
+                            <p class="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Total Applications</p>
+                            <p id="totalCount" class="text-2xl font-bold text-slate-100 mt-0.5">04</p>
+                        </div>
+                    </div>
+                    <div class="w-full h-1 bg-slate-950 rounded-full mt-3 overflow-hidden">
+                        <div id="lineTotal" class="h-full bg-blue-500 transition-all duration-500 ease-out" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <!-- Pending - Amber -->
+                <div class="metric-card card-pending bg-[#090f1f]/80 border border-slate-800/60 p-4 rounded-xl flex flex-col justify-between cursor-pointer min-h-[90px]">
+                    <div class="flex items-center justify-between w-full">
+                        <div>
+                            <p class="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Pending Approval</p>
+                            <p id="pendingCount" class="text-2xl font-bold text-amber-500 mt-0.5">02</p>
+                        </div>
+                    </div>
+                    <div class="w-full h-1 bg-slate-950 rounded-full mt-3 overflow-hidden">
+                        <div id="linePending" class="h-full bg-amber-500 transition-all duration-500 ease-out" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <!-- Approved - Emerald -->
+                <div class="metric-card card-approved bg-[#090f1f]/80 border border-slate-800/60 p-4 rounded-xl flex flex-col justify-between cursor-pointer min-h-[90px]">
+                    <div class="flex items-center justify-between w-full">
+                        <div>
+                            <p class="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Approved Leaves</p>
+                            <p id="approvedCount" class="text-2xl font-bold text-emerald-500 mt-0.5">01</p>
+                        </div>
+                    </div>
+                    <div class="w-full h-1 bg-slate-950 rounded-full mt-3 overflow-hidden">
+                        <div id="lineApproved" class="h-full bg-emerald-500 transition-all duration-500 ease-out" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <!-- Rejected - Red -->
+                <div class="metric-card card-rejected bg-[#090f1f]/80 border border-slate-800/60 p-4 rounded-xl flex flex-col justify-between cursor-pointer min-h-[90px]">
+                    <div class="flex items-center justify-between w-full">
+                        <div>
+                            <p class="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Rejected Leaves</p>
+                            <p id="rejectedCount" class="text-2xl font-bold text-red-500 mt-0.5">01</p>
+                        </div>
+                    </div>
+                    <div class="w-full h-1 bg-slate-950 rounded-full mt-3 overflow-hidden">
+                        <div id="lineRejected" class="h-full bg-red-500 transition-all duration-500 ease-out" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- UNIFIED FILTER BAR -->
+            <div class="flex items-center justify-between bg-[#090f1f]/60 p-2 border border-slate-800/60 rounded-xl shrink-0 gap-4 shadow-sm">
+                <div class="flex space-x-1 bg-slate-950/60 p-1 border border-slate-800/60 rounded-lg">
+                    <button onclick="filterStatus('ALL', this)" class="tab-btn px-4 py-1.5 text-xs font-semibold rounded-md bg-[#090f1f] text-blue-400 border border-slate-800/80 shadow-sm transition-all glow-btn-blue">All Requests</button>
+                    <button onclick="filterStatus('PENDING', this)" class="tab-btn px-4 py-1.5 text-xs font-semibold rounded-md text-slate-400 hover:text-slate-200 border border-transparent transition-all glow-btn-blue">Pending</button>
+                    <button onclick="filterStatus('APPROVED', this)" class="tab-btn px-4 py-1.5 text-xs font-semibold rounded-md text-slate-400 hover:text-slate-200 border border-transparent transition-all glow-btn-blue">Approved</button>
+                    <button onclick="filterStatus('REJECTED', this)" class="tab-btn px-4 py-1.5 text-xs font-semibold rounded-md text-slate-400 hover:text-slate-200 border border-transparent transition-all glow-btn-blue">Rejected</button>
+                </div>
+
+                <div class="flex items-center gap-3">
+                    <div class="relative w-64">
+                        <span class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none text-slate-500">
+                            <i class="fa-solid fa-magnifying-glass text-[11px]"></i>
+                        </span>
+                        <input type="text" id="searchInput" onkeyup="handleSearch()" placeholder="Search staff by name..." class="w-full bg-slate-950/80 border border-slate-800/80 text-xs text-slate-200 pl-8 pr-3 py-2 rounded-lg focus:outline-none focus:border-blue-500 placeholder-slate-600 transition-all">
+                    </div>
+                    
+                    <button onclick="toggleDocDrawer()" class="bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs px-4 py-2 rounded-lg flex items-center gap-2 shadow-lg shadow-blue-950/40 transition-all shrink-0 glow-btn-blue">
+                        <i class="fa-solid fa-folder-open text-[11px]"></i>
+                        Documents Manager
+                    </button>
+                </div>
+            </div>
+
+            <!-- Wide-Screen Data Table Grid Panel -->
+            <div class="bg-[#090f1f]/30 rounded-xl border border-slate-800/80 shadow-xl overflow-hidden flex-1 flex flex-col min-h-0">
+                <div class="w-full overflow-y-auto flex-1">
+                    <table class="w-full text-left border-collapse table-fixed">
+                        <thead>
+                            <tr class="border-b border-slate-800/80 bg-slate-900/40 text-[10px] font-bold text-slate-400 uppercase tracking-wider sticky top-0 z-10 backdrop-blur-md">
+                                <th class="px-6 py-4 w-[20%]">Staff Member</th>
+                                <th class="px-6 py-4 w-[18%]">Leave Category</th>
+                                <th class="px-6 py-4 w-[18%]">Requested Frame</th>
+                                <th class="px-6 py-4 w-[24%]">Reason Statement</th>
+                                <th class="px-6 py-4 w-[12%] text-center">Status</th>
+                                <th class="px-6 py-4 w-[10%] text-center">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="leavesTableBody" class="divide-y divide-slate-800/40 text-xs text-slate-300">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- 3. SLIDE-OUT DRAWER CONTROL CENTER -->
+    <div id="docDrawer" class="hidden fixed inset-y-0 right-0 w-96 bg-[#090f1f] shadow-2xl z-40 border-l border-slate-800/80 flex flex-col p-5 justify-between animate-[fadeIn_0.2s_ease-out_forwards]">
+        <div class="flex flex-col flex-1 min-h-0">
+            <div class="pb-4 border-b border-slate-800/60 mb-5 flex justify-between items-center">
+                <div>
+                    <p class="text-xs font-bold text-slate-200 uppercase tracking-wider flex items-center gap-2">
+                        <i class="fa-solid fa-folder-tree text-blue-500"></i> Document Control Center
+                    </p>
+                    <p class="text-[10px] text-slate-500 mt-1">Manage leave attachment evidence data</p>
+                </div>
+                <button onclick="toggleDocDrawer()" class="text-slate-400 hover:text-slate-100 p-1 transition-all">
+                    <i class="fa-solid fa-xmark text-sm"></i>
+                </button>
+            </div>
+
+            <!-- List Workspace -->
+            <div class="flex-1 overflow-y-auto pr-1 space-y-2 mb-4">
+                <p class="text-[9px] font-bold text-slate-500 uppercase tracking-widest block mb-1">Attached Evidences</p>
+                <ul id="mainDocList" class="space-y-3"></ul>
+            </div>
+        </div>
+
+        <!-- File Upload Dropzone Trigger -->
+        <div class="border border-dashed border-slate-800 hover:border-blue-500/50 rounded-xl p-4 flex flex-col items-center justify-center bg-slate-950/40 relative cursor-pointer group transition-all shrink-0">
+            <input type="file" id="mainFileInput" accept=".pdf,.docx,.xlsx,.jpg,.jpeg,.png" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" onchange="handleMainFileUpload(event)" />
+            <div class="w-8 h-8 rounded-full bg-slate-900 border border-slate-800 group-hover:border-blue-500/30 flex items-center justify-center mb-2 transition-all">
+                <i class="fa-solid fa-arrow-up-from-bracket text-xs text-slate-400 group-hover:text-blue-400"></i>
+            </div>
+            <p class="text-[11px] font-bold text-slate-300">Upload Attachment Document</p>
+            <p class="text-[9px] text-slate-500 mt-0.5 text-center">Supports PDF, Word, Excel, Images up to 5MB</p>
+        </div>
+    </div>
+
+    <!-- Detail Meta Sheet Modal -->
+    <div id="detailModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
+        <div class="bg-[#090f1f] border border-slate-800 rounded-xl max-w-md w-full overflow-hidden shadow-2xl relative">
+            <div class="p-5 border-b border-slate-800/60 flex justify-between items-center bg-slate-900/20">
+                <div>
+                    <h3 id="modalName" class="text-sm font-bold text-slate-100">Staff Name</h3>
+                    <p id="modalCategory" class="text-[10px] font-mono text-blue-400 uppercase tracking-widest mt-0.5">Medical Leave</p>
+                </div>
+                <button onclick="closeModal()" class="text-slate-400 hover:text-slate-100"><i class="fa-solid fa-xmark text-sm"></i></button>
+            </div>
+            <div class="p-6 space-y-4">
+                <div>
+                    <p class="text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">Requested Dates</p>
+                    <p id="modalDates" class="text-xs text-slate-300 font-mono bg-slate-950/50 px-3 py-2 border border-slate-800/40 rounded-md">--</p>
+                </div>
+                <div>
+                    <p class="text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">Reason Description</p>
+                    <p id="modalReason" class="text-xs text-slate-300 bg-slate-950/50 px-3 py-2 border border-slate-800/40 rounded-md whitespace-normal leading-relaxed">--</p>
+                </div>
+                <div>
+                    <p class="text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-2">Leave Balances</p>
+                    <div class="grid grid-cols-3 gap-2.5 text-center">
+                        <div class="bg-slate-950/30 border border-slate-800/50 p-2 rounded-md">
+                            <span class="block text-[9px] text-slate-500 font-semibold uppercase">Casual</span>
+                            <span id="balCasual" class="text-xs font-bold text-blue-400 block mt-0.5">4/10 D</span>
+                        </div>
+                        <div class="bg-slate-950/30 border border-slate-800/50 p-2 rounded-md">
+                            <span class="block text-[9px] text-slate-500 font-semibold uppercase">Medical</span>
+                            <span id="balMedical" class="text-xs font-bold text-emerald-400 block mt-0.5">2/8 D</span>
+                        </div>
+                        <div class="bg-slate-950/30 border border-slate-800/50 p-2 rounded-md">
+                            <span class="block text-[9px] text-slate-500 font-semibold uppercase">Annual</span>
+                            <span id="balAnnual" class="text-xs font-bold text-amber-400 block mt-0.5">12/15 D</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="p-4 border-t border-slate-800/60 bg-slate-900/20 flex items-center justify-end gap-2">
+                <button onclick="closeModal()" class="px-4 py-2 text-xs font-bold text-slate-400 hover:text-slate-100">Cancel</button>
+                <div id="modalActionButtons" class="flex items-center gap-2"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Real-time Alert Toast Center Container -->
+    <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2"></div>
+
+    <script>
+       let leavesRegistry = [
+    { id: 1, name: "Zainab Malik", type: "Medical Leave", dates: "12 Jul - 14 Jul", reason: "Routine checkup and prescribed bed rest.", status: "PENDING" },
+    { id: 2, name: "Asad Ali", type: "Casual Leave", dates: "15 Jul - 16 Jul", reason: "Family event and urgent travel plans.", status: "PENDING" },
+    { id: 3, name: "Bilal Shah", type: "Annual Leave", dates: "01 Aug - 10 Aug", reason: "Pre-planned summer vacations with family.", status: "APPROVED" },
+    { id: 4, name: "Sara Khan", type: "Casual Leave", dates: "05 Jun - 06 Jun", reason: "Home renovation supervision.", status: "REJECTED" }
+];
+
+const balancesRegistry = {
+    "Zainab Malik": { casual: "7/10", medical: "3/8", annual: "10/15" },
+    "Asad Ali": { casual: "5/10", medical: "8/8", annual: "15/15" },
+    "Bilal Shah": { casual: "8/10", medical: "6/8", annual: "5/15" },
+    "Sara Khan": { casual: "10/10", medical: "7/8", annual: "12/15" }
+};
+
+// Version v7 - Fully dynamic context matching for all existing employees
+const initialMockFiles = [
+    { id: 101, employeeId: 1, employeeName: "Zainab Malik", leaveType: "Medical Leave", name: "Medical_Certificate_Zainab.pdf", size: "342.5 KB", timestamp: "Friday, 10:15 AM" },
+    { id: 102, employeeId: 2, employeeName: "Asad Ali", leaveType: "Casual Leave", name: "Wedding_Invitation_Asad.docx", size: "1.2 MB", timestamp: "Thursday, 04:30 PM" },
+    { id: 103, employeeId: 3, employeeName: "Bilal Shah", leaveType: "Annual Leave", name: "Flight_Tickets_Bilal Shah.xlsx", size: "89.1 KB", timestamp: "Monday, 09:12 AM" }
+];
+
+let currentActiveFilter = "ALL";
+let searchQueryString = "";
+let selectedEmployeeForUpload = null; // Storing active row context globally
+
+function updateMetrics() {
+    const total = leavesRegistry.length;
+    const pending = leavesRegistry.filter(l => l.status === "PENDING").length;
+    const approved = leavesRegistry.filter(l => l.status === "APPROVED").length;
+    const rejected = leavesRegistry.filter(l => l.status === "REJECTED").length;
+
+    document.getElementById("totalCount").innerText = total.toString().padStart(2, '0');
+    document.getElementById("pendingCount").innerText = pending.toString().padStart(2, '0');
+    document.getElementById("approvedCount").innerText = approved.toString().padStart(2, '0');
+    document.getElementById("rejectedCount").innerText = rejected.toString().padStart(2, '0');
+
+    const totalWidth = total > 0 ? 100 : 0;
+    const pendingWidth = total > 0 ? (pending / total) * 100 : 0;
+    const approvedWidth = total > 0 ? (approved / total) * 100 : 0;
+    const rejectedWidth = total > 0 ? (rejected / total) * 100 : 0;
+
+    document.getElementById("lineTotal").style.width = `${totalWidth}%`;
+    document.getElementById("linePending").style.width = `${pendingWidth}%`;
+    document.getElementById("lineApproved").style.width = `${approvedWidth}%`;
+    document.getElementById("lineRejected").style.width = `${rejectedWidth}%`;
+}
+
+function renderTable() {
+    const tbody = document.getElementById("leavesTableBody");
+    if (!tbody) return;
+
+    let records = leavesRegistry;
+    if (currentActiveFilter !== "ALL") {
+        records = records.filter(item => item.status === currentActiveFilter);
+    }
+    if (searchQueryString.trim() !== "") {
+        records = records.filter(item => item.name.toLowerCase().includes(searchQueryString.toLowerCase()));
+    }
+
+    if (records.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="px-6 py-8 text-center text-slate-500 font-medium">No results match your search parameters.</td></tr>`;
+        return;
+    }
+
+    tbody.innerHTML = records.map((item, index) => {
+        let statusStyle = "";
+        if (item.status === "PENDING") statusStyle = "bg-amber-500/10 text-amber-400 border border-amber-500/20";
+        else if (item.status === "APPROVED") statusStyle = "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20";
+        else statusStyle = "bg-red-500/10 text-red-400 border border-red-500/20";
+
+        // Added dynamic visual cue on click to show which staff is currently selected
+        const isSelected = selectedEmployeeForUpload && selectedEmployeeForUpload.id === item.id ? 'row-active-click bg-slate-900/40' : '';
+
+        return `
+            <tr id="row-target-${item.id}" onclick="handleRowInteraction(${item.id})" class="clickable-row border-b border-slate-800/40 text-xs text-slate-300 hover:bg-slate-900/30 cursor-pointer ${isSelected} fade-in-row" style="animation-delay: ${index * 0.04}s">
+                <td class="px-6 py-4 font-semibold text-slate-200 truncate">${item.name}</td>
+                <td class="px-6 py-4 text-slate-400 truncate">${item.type}</td>
+                <td class="px-6 py-4 text-slate-500 font-mono">${item.dates}</td>
+                <td class="px-6 py-4 text-slate-400 truncate">${item.reason}</td>
+                <td class="px-6 py-4 text-center">
+                    <span class="inline-block px-2.5 py-0.5 text-[10px] font-semibold rounded-md ${statusStyle}">${item.status}</span>
+                </td>
+                <td class="px-6 py-4 text-center">
+                    <div class="flex items-center justify-center gap-1.5 relative z-20" onclick="event.stopPropagation();">
+                        ${item.status === 'PENDING' ? `
+                            <button onclick="processRequest(${item.id}, 'APPROVED')" class="w-6 h-6 flex items-center justify-center rounded-md border border-emerald-800/80 bg-emerald-950/20 text-emerald-400 hover:bg-emerald-500 hover:text-white transition-all text-[11px] glow-btn-emerald" title="Approve">
+                                <i class="fa-solid fa-check"></i>
+                            </button>
+                            <button onclick="processRequest(${item.id}, 'REJECTED')" class="w-6 h-6 flex items-center justify-center rounded-md border border-red-800/80 bg-red-950/20 text-red-400 hover:bg-red-500 hover:text-white transition-all text-[11px] glow-btn-red" title="Reject">
+                                <i class="fa-solid fa-xmark"></i>
+                            </button>
+                        ` : `<span class="text-[10px] text-slate-600 font-semibold italic">Processed</span>`}
+                    </div>
+                </td>
+            </tr>
+        `;
+    }).join('');
+}
+
+let previouslyClickedRowId = null;
+function handleRowInteraction(id) {
+    if(previouslyClickedRowId) {
+        const prevRow = document.getElementById(`row-target-${previouslyClickedRowId}`);
+        if(prevRow) prevRow.classList.remove('row-active-click', 'bg-slate-900/40');
+    }
+    
+    const targetRow = document.getElementById(`row-target-${id}`);
+    if(targetRow) {
+        targetRow.classList.add('row-active-click', 'bg-slate-900/40');
+        previouslyClickedRowId = id;
+    }
+    
+    // Capturing selected staff data dynamically
+    const staff = leavesRegistry.find(item => item.id === id);
+    if(staff) {
+        selectedEmployeeForUpload = {
+            id: staff.id,
+            name: staff.name,
+            type: staff.type
+        };
+        showToast(`Selected context: ${staff.name} (${staff.type})`, "success");
+    }
+    
+    openModal(id);
+}
+
+function toggleDocDrawer() {
+    document.getElementById("docDrawer").classList.toggle("hidden");
+}
+
+function filterStatus(status, btnElement) {
+    currentActiveFilter = status;
+    const buttons = document.querySelectorAll(".tab-btn");
+    buttons.forEach(btn => {
+        btn.className = "tab-btn px-4 py-1.5 text-xs font-semibold rounded-md text-slate-400 hover:text-slate-200 border border-transparent transition-all glow-btn-blue";
+    });
+    
+    if(btnElement) {
+        btnElement.className = "tab-btn px-4 py-1.5 text-xs font-semibold rounded-md bg-[#090f1f] text-blue-400 border border-slate-800/80 shadow-sm transition-all glow-btn-blue";
+    }
+    renderTable();
+}
+
+function handleSearch() {
+    searchQueryString = document.getElementById("searchInput").value;
+    renderTable();
+}
+
+function processRequest(id, nextStatus) {
+    const target = leavesRegistry.find(item => item.id === id);
+    if (target) {
+        target.status = nextStatus;
+        updateMetrics();
+        renderTable();
+        showToast(`Application for ${target.name} has been ${nextStatus.toLowerCase()} successfully.`, nextStatus === "APPROVED" ? "success" : "error");
+        
+        const detailModal = document.getElementById("detailModal");
+        if (!detailModal.classList.contains("hidden")) {
+            openModal(id);
+        }
+    }
+}
+
+function handleMainFileUpload(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    // Direct dynamic assignment based on whatever row was clicked last
+    if (!selectedEmployeeForUpload) {
+        showToast("Please click on a staff row in the table first to link the document!", "error");
+        e.target.value = '';
+        return;
+    }
+
+    const empName = selectedEmployeeForUpload.name;
+    const empLeaveType = selectedEmployeeForUpload.type;
+    const empId = selectedEmployeeForUpload.id;
+
+    // Precise live date, day name and time format generation
+    const currentDateTime = new Date();
+    const daysArray = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+    const currentDayName = daysArray[currentDateTime.getDay()];
+    let hours = currentDateTime.getHours();
+    let minutes = currentDateTime.getMinutes();
+    const ampm = hours >= 12 ? 'PM' : 'AM';
+    hours = hours % 12;
+    hours = hours ? hours : 12; 
+    minutes = minutes < 10 ? '0' + minutes : minutes;
+    const formattedTimestamp = `${currentDayName}, ${hours}:${minutes} ${ampm}`;
+
+    const reader = new FileReader();
+    reader.onload = function(event) {
+        const newDoc = {
+            id: Date.now(),
+            employeeId: empId,
+            employeeName: empName,
+            leaveType: empLeaveType,
+            name: file.name,
+            size: (file.size / 1024).toFixed(1) + ' KB',
+            timestamp: formattedTimestamp,
+            data: event.target.result
+        };
+
+        let mainDocs = JSON.parse(localStorage.getItem('mainPageDocs_v7')) || initialMockFiles;
+        mainDocs.unshift(newDoc); // Places the newest upload on top of the list
+        localStorage.setItem('mainPageDocs_v7', JSON.stringify(mainDocs));
+        
+        showToast(`Document successfully attached to ${empName}!`, "success");
+        renderMainDocuments();
+    };
+    reader.readAsDataURL(file);
+    e.target.value = '';
+}
+
+function renderMainDocuments() {
+    const listContainer = document.getElementById("mainDocList");
+    if (!listContainer) return;
+
+    if (!localStorage.getItem('mainPageDocs_v7')) {
+        localStorage.setItem('mainPageDocs_v7', JSON.stringify(initialMockFiles));
+    }
+
+    let mainDocs = JSON.parse(localStorage.getItem('mainPageDocs_v7'));
+    if (mainDocs.length === 0) {
+        listContainer.innerHTML = `<li class="text-[10px] text-slate-600 italic text-center py-4">No attachments uploaded yet.</li>`;
+        return;
+    }
+
+    listContainer.innerHTML = mainDocs.map(doc => {
+        let icon = "fa-file-lines text-slate-400";
+        let borderGlow = "border-l-blue-500";
+        
+        if (doc.name.includes('.pdf')) { icon = "fa-file-pdf text-red-400"; borderGlow = "border-l-red-500"; }
+        else if (doc.name.includes('.xlsx')) { icon = "fa-file-excel text-emerald-400"; borderGlow = "border-l-emerald-500"; }
+        else if (doc.name.includes('.docx')) { icon = "fa-file-word text-blue-400"; borderGlow = "border-l-blue-500"; }
+        else if (doc.name.match(/\.(jpg|jpeg|png)$/i)) { icon = "fa-file-image text-purple-400"; borderGlow = "border-l-purple-500"; }
+
+        return `
+            <li class="p-3 bg-slate-950/60 border border-slate-800/80 border-l-4 ${borderGlow} rounded-xl shadow-md space-y-2 mb-2 transition-all hover:bg-slate-900/50">
+                <div class="flex justify-between items-center border-b border-slate-800/40 pb-1.5">
+                    <div>
+                        <span class="block text-xs font-bold text-slate-200 tracking-wide">${doc.employeeName}</span>
+                        <span class="block text-[9px] font-medium text-slate-500 uppercase tracking-wider">${doc.leaveType}</span>
+                    </div>
+                    <div class="text-right flex flex-col items-end">
+                        <span class="text-[9px] font-mono text-slate-500 px-1.5 py-0.5 bg-slate-900 border border-slate-800 rounded">ID: #${doc.employeeId}</span>
+                        <span class="text-[8px] font-mono text-blue-400/80 mt-1"><i class="fa-regular fa-clock text-[7px]"></i> ${doc.timestamp || 'Just Now'}</span>
+                    </div>
+                </div>
+                
+                <div class="flex items-center justify-between bg-slate-900/60 p-2 rounded-lg border border-slate-800/40">
+                    <div class="flex items-center space-x-2.5 min-w-0 flex-1">
+                        <i class="fa-solid ${icon} text-sm shrink-0"></i>
+                        <div class="min-w-0 flex-1">
+                            <p class="text-[11px] font-semibold text-slate-300 truncate" title="${doc.name}">${doc.name}</p>
+                            <p class="text-[9px] text-slate-500 font-mono mt-0.5">${doc.size}</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center space-x-1 ml-2">
+                        <a href="${doc.data || '#'}" download="${doc.name}" class="w-6 h-6 rounded bg-slate-800 hover:bg-blue-600 hover:text-white flex items-center justify-center text-[10px] text-slate-400 transition-all" title="Download">
+                            <i class="fa-solid fa-cloud-download"></i>
+                        </a>
+                        <button onclick="deleteMainDocument(${doc.id})" class="w-6 h-6 rounded bg-slate-800 hover:bg-red-600 hover:text-white flex items-center justify-center text-[10px] text-slate-400 transition-all" title="Delete">
+                            <i class="fa-solid fa-trash-can"></i>
+                        </button>
+                    </div>
+                </div>
+            </li>
+        `;
+    }).join('');
+}
+
+function deleteMainDocument(id) {
+    let mainDocs = JSON.parse(localStorage.getItem('mainPageDocs_v7')) || [];
+    mainDocs = mainDocs.filter(doc => doc.id !== id);
+    localStorage.setItem('mainPageDocs_v7', JSON.stringify(mainDocs));
+    showToast("Document removed from tracking board.", "error");
+    renderMainDocuments();
+}
+
+function openModal(id) {
+    const target = leavesRegistry.find(item => item.id === id);
+    if (!target) return;
+
+    document.getElementById("modalName").innerText = target.name;
+    document.getElementById("modalCategory").innerText = target.type;
+    document.getElementById("modalDates").innerText = target.dates;
+    document.getElementById("modalReason").innerText = target.reason;
+
+    const balances = balancesRegistry[target.name] || { casual: "0/10", medical: "0/8", annual: "0/15" };
+    document.getElementById("balCasual").innerText = balances.casual + " D";
+    document.getElementById("balMedical").innerText = balances.medical + " D";
+    document.getElementById("balAnnual").innerText = balances.annual + " D";
+
+    const actionBtnArea = document.getElementById("modalActionButtons");
+    if (target.status === "PENDING") {
+        actionBtnArea.innerHTML = `
+            <button onclick="processRequest(${target.id}, 'APPROVED'); closeModal();" class="px-4 py-2 text-xs font-bold bg-emerald-600 text-white rounded-md hover:bg-emerald-500 shadow-lg glow-btn-emerald">Approve Request</button>
+            <button onclick="processRequest(${target.id}, 'REJECTED'); closeModal();" class="px-4 py-2 text-xs font-bold bg-red-600 text-white rounded-md hover:bg-red-500 shadow-lg glow-btn-red">Reject Request</button>
+        `;
+    } else {
+        actionBtnArea.innerHTML = `<span class="text-xs text-slate-500 font-semibold italic">Processed (${target.status})</span>`;
+    }
+
+    document.getElementById("detailModal").classList.remove("hidden");
+}
+
+function closeModal() {
+    document.getElementById("detailModal").classList.add("hidden");
+    // Row selection highlights persistent settings updated smoothly
+}
+
+function showToast(message, type) {
+    const container = document.getElementById("toastContainer");
+    if (!container) return;
+
+    const toast = document.createElement("div");
+    let borderTypeColor = type === "success" ? "border-emerald-500 bg-emerald-950/80 text-emerald-300" : "border-red-500 bg-red-950/80 text-red-300";
+    
+    toast.className = `flex items-center gap-3 p-3 text-xs font-medium border rounded-xl backdrop-blur-md shadow-2xl animate-[fadeIn_0.25s_ease-out_forwards] ${borderTypeColor}`;
+    toast.innerHTML = `
+        <i class="fa-solid ${type === 'success' ? 'fa-circle-check text-emerald-400' : 'fa-circle-xmark text-red-400'} text-sm"></i>
+        <span>${message}</span>
+    `;
+
+    container.appendChild(toast);
+    setTimeout(() => {
+        toast.classList.add("opacity-0");
+        setTimeout(() => toast.remove(), 300);
+    }, 3500);
+}
+
+updateMetrics();
+renderTable();
+renderMainDocuments();
+    </script>
+</body>
+</html>

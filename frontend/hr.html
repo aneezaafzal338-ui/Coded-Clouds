@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Coded Clouds - HR Portal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        /* Custom scrollbar to keep layout premium */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #030712;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1e293b;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #3b82f6;
+        }
+
+        /* Smooth Entry Animation for Cards & Tables */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(12px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .animate-fade-in {
+            animation: fadeInUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        /* PREMIUM SMOOTH TRANSITIONS FOR DRAWER & BACKDROP */
+        .drawer-transition {
+            transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+            will-change: transform;
+        }
+
+        .backdrop-transition {
+            transition: opacity 0.4s ease, visibility 0.4s ease;
+            will-change: opacity, visibility;
+        }
+    </style>
+</head>
+<body class="bg-[#030712] text-slate-100 font-sans antialiased flex h-screen overflow-hidden relative">
+
+   <div class="absolute inset-0 w-full h-full overflow-hidden z-0 pointer-events-none opacity-35">
+        <video autoplay loop muted playsinline preload="auto" class="w-full h-full object-cover">
+            <source src="BG-tec.mp4" type="video/mp4">
+            <source src="./BG-tec.mp4" type="video/mp4">
+        </video>
+        <div class="absolute inset-0 bg-gradient-to-tr from-[#030712] via-[#030712]/95 to-transparent"></div>
+    </div>
+
+    <div class="w-64 bg-[#0b1329]/95 border-r border-slate-800 flex flex-col justify-between h-full relative z-10 backdrop-blur-md">
+        <div>
+            <div class="p-6 border-b border-slate-800/60 flex items-center space-x-3">
+                <div class="w-10 h-10 bg-slate-900 border borderS-slate-800 rounded-xl flex items-center justify-center overflow-hidden shadow-inner transform hover:scale-105 transition duration-300">
+                    <img src="Logo.png" alt="Coded Clouds" class="w-7 h-7 object-contain">
+                </div>
+                <div>
+                    <span class="text-sm font-bold tracking-wider text-slate-100 block uppercase">Coded Clouds</span>
+                    <span class="text-[10px] font-mono tracking-widest text-blue-400 block uppercase mt-0.5">HR Portal</span>
+                </div>
+            </div>
+            <!-- Return to Admin Button -->
+<div class="px-4 pt-3 pb-1">
+    <a href="Admin.html" class="flex items-center space-x-2 text-xs font-semibold text-sky-400 hover:text-sky-300 p-2.5 bg-sky-500/10 hover:bg-sky-500/20 border border-sky-500/20 hover:border-sky-500/40 rounded-xl transition-all duration-200 active:scale-95 shadow-sm">
+        
+        <span>Return to Admin Panel</span>
+    </a>
+</div>
+            <div class="px-4 pt-6">
+                <p class="text-[10px] font-bold text-slate-500 uppercase tracking-widest px-4 mb-2">Navigation Menu</p>
+                <nav class="space-y-1">
+                    <a href="hr.html" class="block px-4 py-2.5 text-xs font-semibold text-blue-400 bg-blue-950/40 border-l-2 border-blue-500 rounded-r-md transition-all duration-300">Staff Directory</a>
+                    <a href="leaves.html" class="block px-4 py-2.5 text-xs font-semibold text-slate-400 hover:bg-slate-800/50 hover:text-slate-200 rounded-md transition-all duration-200">Leave Requests</a>
+                    <a href="payroll.html" class="block px-4 py-2.5 text-xs font-semibold text-slate-400 hover:bg-slate-800/50 hover:text-slate-200 rounded-md transition-all duration-200">Payroll Systems</a>
+                    <a href="performance.html" class="block px-4 py-2.5 text-xs font-semibold text-slate-400 hover:bg-slate-800/50 hover:text-slate-200 rounded-md transition-all duration-200">Performance Logs</a>
+                </nav>
+            </div>
+        </div>
+
+        <div class="p-4 border-t border-slate-800/60 bg-[#070d1e]/80">
+            <div class="mb-4 px-2 flex items-center space-x-3">
+                <div class="w-8 h-8 rounded-full bg-blue-600 flex items-center justify-center text-xs font-bold text-white shadow-md">SK</div>
+                <div>
+                    <p class="text-xs font-bold text-slate-200">Sarah Khan</p>
+                    <p class="text-[10px] text-slate-500">HR Administrator</p>
+                </div>
+            </div>
+            <a href="login.html" class="block w-full text-center border border-red-950 text-red-400 hover:bg-red-500 hover:text-white text-[11px] font-bold tracking-wider uppercase py-2 rounded transition-all duration-300">
+                Logout
+            </a>
+        </div>
+    </div>
+
+    <div class="flex-1 flex flex-col overflow-y-auto relative z-10 bg-transparent">
+        
+        <header class="bg-[#0b1329]/40 border-b border-slate-800/60 px-8 py-5 flex justify-between items-center backdrop-blur-md">
+            <div>
+                <h1 class="text-xl font-bold text-slate-100 tracking-tight">Welcome Back, Sarah</h1>
+                <p class="text-xs text-slate-400 mt-0.5">Manage organization directory and pending administrative tasks.</p>
+            </div>
+            <div class="text-right hidden md:block">
+                <p id="currentLiveDate" class="text-xs font-semibold text-slate-300 transition-all duration-300">Loading Date...</p>
+                <p class="text-[10px] text-slate-500">Portal Session Active</p>
+            </div>
+        </header>
+
+        <main class="p-8 space-y-6 max-w-7xl w-full mx-auto">
+            
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                
+                <div class="animate-fade-in bg-[#0b1329]/60 border border-slate-800/80 p-5 rounded-lg backdrop-blur-md flex flex-col justify-between h-32 transition-all duration-300 hover:border-blue-500/50 hover:translate-y-[-2px] hover:shadow-[0_4px_20px_rgba(59,130,246,0.1)]">
+                    <div>
+                        <p class="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Total Employees</p>
+                        <p class="text-3xl font-bold text-slate-100 mt-1"><span id="totalEmpCount">00</span> <span class="text-xs text-slate-500 font-normal">/ Active</span></p>
+                    </div>
+                    <div class="w-full bg-slate-900 h-1 rounded-full overflow-hidden mt-3">
+                        <div id="totalEmpBar" class="bg-blue-500 h-full rounded-full shadow-[0_0_8px_#3b82f6] transition-all duration-1000 ease-out" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <div class="animate-fade-in bg-[#0b1329]/60 border border-slate-800/80 p-5 rounded-lg backdrop-blur-md flex flex-col justify-between h-32 transition-all duration-300 hover:border-amber-500/50 hover:translate-y-[-2px] hover:shadow-[0_4px_20px_rgba(251,191,36,0.1)]" style="animation-delay: 0.1s;">
+                    <div>
+                        <p class="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Pending Leaves</p>
+                        <p class="text-3xl font-bold text-amber-400 mt-1"><span id="pendingLeavesCount">00</span> <span class="text-xs text-slate-500 font-normal">Requests</span></p>
+                    </div>
+                    <div class="w-full bg-slate-900 h-1 rounded-full overflow-hidden mt-3">
+                        <div id="pendingLeavesBar" class="bg-amber-400 h-full rounded-full shadow-[0_0_8px_#fbbf24] transition-all duration-1000 ease-out" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <div class="animate-fade-in bg-[#0b1329]/60 border border-slate-800/80 p-5 rounded-lg backdrop-blur-md flex flex-col justify-between h-32 transition-all duration-300 hover:border-purple-500/50 hover:translate-y-[-2px] hover:shadow-[0_4px_20px_rgba(168,85,247,0.1)]" style="animation-delay: 0.2s;">
+                    <div>
+                        <p class="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Total Departments</p>
+                        <p class="text-3xl font-bold text-slate-100 mt-1">04 <span class="text-xs text-slate-500 font-normal">Sectors</span></p>
+                    </div>
+                    <div class="w-full bg-slate-900 h-1 rounded-full overflow-hidden mt-3">
+                        <div class="bg-purple-500 h-full w-[75%] rounded-full shadow-[0_0_8px_#a855f7]"></div>
+                    </div>
+                </div>
+
+                <div class="animate-fade-in bg-[#0b1329]/60 border border-slate-800/80 p-5 rounded-lg backdrop-blur-md flex flex-col justify-between h-32 transition-all duration-300 hover:border-emerald-500/50 hover:translate-y-[-2px] hover:shadow-[0_4px_20px_rgba(52,211,153,0.1)]" style="animation-delay: 0.3s;">
+                    <div>
+                        <p class="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Attendance Rate</p>
+                        <p class="text-3xl font-bold text-emerald-400 mt-1">98% <span class="text-xs text-slate-500 font-normal">Average</span></p>
+                    </div>
+                    <div class="w-full bg-slate-900 h-1 rounded-full overflow-hidden mt-3">
+                        <div class="bg-emerald-400 h-full w-[98%] rounded-full shadow-[0_0_8px_#34d399]"></div>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="animate-fade-in bg-[#0b1329]/40 rounded-lg border border-slate-800/80 shadow-xl backdrop-blur-md overflow-hidden transition-all duration-300 hover:border-slate-700" style="animation-delay: 0.4s;">
+                <div class="px-6 py-4 border-b border-slate-800/60 flex justify-between items-center bg-[#0b1329]/60">
+                    <h2 class="text-sm font-bold text-slate-200 uppercase tracking-wider">Staff Directory Data</h2>
+                    
+                    <select id="statusFilterDropdown" class="bg-[#0b1329] border border-slate-700 text-slate-300 text-[11px] font-semibold px-3 py-1.5 rounded transition focus:outline-none focus:border-blue-500 cursor-pointer hover:bg-slate-800">
+                        <option value="ALL">All Staff</option>
+                        <option value="ACTIVE">Active Only</option>
+                        <option value="ON_LEAVE">On Leave</option>
+                    </select>
+                </div>
+                
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="border-b border-slate-800 bg-slate-900/60 text-[10px] font-bold text-slate-400 uppercase tracking-widest">
+                                <th class="px-6 py-3.5">Employee Name</th>
+                                <th class="px-6 py-3.5">Job Title</th>
+                                <th class="px-6 py-3.5">Department</th>
+                                <th class="px-6 py-3.5">Status</th>
+                                <th class="px-6 py-3.5 text-right">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="staffTableBody" class="divide-y divide-slate-800/60 text-xs text-slate-300">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="animate-fade-in bg-[#0b1329]/40 rounded-lg border border-slate-800/80 shadow-xl backdrop-blur-md overflow-hidden transition-all duration-300 hover:border-slate-700" style="animation-delay: 0.5s;">
+                <div class="px-6 py-4 border-b border-slate-800/60 bg-[#0b1329]/60">
+                    <h2 class="text-sm font-bold text-slate-200 uppercase tracking-wider">Pending Leave Applications</h2>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="border-b border-slate-800 bg-slate-900/60 text-[10px] font-bold text-slate-400 uppercase tracking-widest">
+                                <th class="px-6 py-3.5">Personnel</th>
+                                <th class="px-6 py-3.5">Leave Type</th>
+                                <th class="px-6 py-3.5">Requested Dates</th>
+                                <th class="px-6 py-3.5">Reason</th>
+                                <th class="px-6 py-3.5 text-right">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="leavesTableBody" class="divide-y divide-slate-800/60 text-xs text-slate-300">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <div id="drawerBackdrop" onclick="closeProfileDrawer()" class="fixed inset-0 bg-black/60 opacity-0 invisible backdrop-blur-sm z-40 backdrop-transition"></div>
+
+    <div id="profileDrawer" class="fixed inset-y-0 right-0 w-[420px] bg-[#0b1329]/95 border-l border-slate-800/80 shadow-[0_0_50px_rgba(0,0,0,0.8)] translate-x-full z-50 backdrop-blur-xl flex flex-col justify-between drawer-transition">
+        
+        <div class="p-6 border-b border-slate-800 flex justify-between items-center bg-[#0d1835]/50">
+            <div>
+                <h3 class="text-sm font-bold text-slate-300 uppercase tracking-wider">Employee Profile</h3>
+                <p class="text-[10px] text-blue-400 tracking-wider mt-0.5">Coded Clouds Administration</p>
+            </div>
+            <button onclick="closeProfileDrawer()" class="text-slate-400 hover:text-red-400 text-2xl font-semibold transition-all duration-200 focus:outline-none">&times;</button>
+        </div>
+
+        <div class="p-6 flex-1 overflow-y-auto space-y-6">
+            <div class="flex items-center space-x-4">
+                <div id="drawerAvatar" class="w-16 h-16 rounded-2xl bg-blue-600/20 border border-blue-500/30 flex items-center justify-center text-2xl font-bold text-blue-400 shadow-inner">
+                    AA
+                </div>
+                <div>
+                    <h2 id="drawerName" class="text-lg font-bold text-slate-100">Ali Ahmed</h2>
+                    <p id="drawerTitle" class="text-xs text-slate-400">Full Stack Developer</p>
+                </div>
+            </div>
+
+            <hr class="border-slate-800">
+
+            <div class="space-y-5">
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <span class="text-[10px] text-slate-500 font-bold uppercase tracking-wider block">Department</span>
+                        <p id="drawerDept" class="text-xs font-medium text-slate-300 mt-0.5">Engineering</p>
+                    </div>
+                    <div>
+                        <span class="text-[10px] text-slate-500 font-bold uppercase tracking-wider block">Joined Date</span>
+                        <p id="drawerDOJ" class="text-xs font-medium text-slate-300 mt-0.5">15 Jan 2024</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="overflow-hidden">
+                        <span class="text-[10px] text-slate-500 font-bold uppercase tracking-wider block">Email Address</span>
+                        <p id="drawerEmail" class="text-xs font-medium text-slate-300 mt-0.5 truncate">ali@codedclouds.com</p>
+                    </div>
+                    <div>
+                        <span class="text-[10px] text-slate-500 font-bold uppercase tracking-wider block">Phone Number</span>
+                        <p id="drawerPhone" class="text-xs font-medium text-slate-300 mt-0.5">+92 300 1234567</p>
+                    </div>
+                </div>
+
+                <div class="flex justify-between items-end">
+                    <div>
+                        <span class="text-[10px] text-slate-500 font-bold uppercase tracking-wider block">Current Status</span>
+                        <span id="drawerStatus" class="inline-block px-2 py-0.5 text-[10px] font-bold rounded mt-1">ACTIVE</span>
+                    </div>
+                </div>
+
+                <div class="bg-slate-900/60 border border-slate-800/80 p-3.5 rounded-xl flex items-center justify-between shadow-inner">
+                    <div class="flex items-center space-x-3">
+                        <div class="w-9 h-9 rounded-lg bg-blue-500/10 border border-blue-500/20 flex items-center justify-center text-blue-400">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                        </div>
+                        <div>
+                            <span class="text-[9px] text-slate-500 font-bold uppercase tracking-wider block">Contract File</span>
+                            <span id="drawerDocName" class="text-xs font-semibold text-slate-300">employment_contract.pdf</span>
+                        </div>
+                    </div>
+                    <button onclick="downloadEmployeeDocument()" class="bg-blue-600 hover:bg-blue-500 text-white text-[10px] font-bold px-3 py-1.5 rounded-md transition-all duration-200 flex items-center space-x-1.5 shadow-[0_0_10px_rgba(59,130,246,0.3)]">
+                        <span>Download</span>
+                    </button>
+                </div>
+
+                <div>
+                    <span class="text-[10px] text-slate-500 font-bold uppercase tracking-wider block mb-2">Leave Balance (Remaining)</span>
+                    <div class="grid grid-cols-3 gap-2 text-center">
+                        <div class="bg-slate-900/60 border border-slate-800/80 p-2 rounded-lg">
+                            <span class="text-[9px] text-slate-500 block uppercase font-bold">Annual</span>
+                            <span id="annualBalance" class="text-xs font-bold text-blue-400 mt-0.5 block">12 / 15</span>
+                        </div>
+                        <div class="bg-slate-900/60 border border-slate-800/80 p-2 rounded-lg">
+                            <span class="text-[9px] text-slate-500 block uppercase font-bold">Casual</span>
+                            <span id="casualBalance" class="text-xs font-bold text-amber-400 mt-0.5 block">05 / 08</span>
+                        </div>
+                        <div class="bg-slate-900/60 border border-slate-800/80 p-2 rounded-lg">
+                            <span class="text-[9px] text-slate-500 block uppercase font-bold">Medical</span>
+                            <span id="medicalBalance" class="text-xs font-bold text-emerald-400 mt-0.5 block">08 / 10</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-red-950/20 border border-red-900/30 p-3 rounded-xl">
+                    <span class="text-[10px] text-red-400 font-bold uppercase tracking-wider block">Emergency Contact</span>
+                    <div class="flex justify-between items-center mt-1.5 text-xs">
+                        <p id="drawerEmergencyName" class="font-medium text-slate-300">Muhammad Ahmed (Father)</p>
+                        <p id="drawerEmergencyPhone" class="font-mono text-slate-400">+92 321 9876543</p>
+                    </div>
+                </div>
+
+                <div>
+                    <span class="text-[10px] text-slate-500 font-bold uppercase tracking-wider block">Assigned Sector Projects</span>
+                    <p class="text-xs font-normal text-slate-400 mt-1 leading-relaxed">Primary systems core architecture deployment, backend engineering management, and dashboard API synchronization protocols.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="p-6 border-t border-slate-800/80 bg-[#080e21] space-y-3">
+            <div class="grid grid-cols-2 gap-3">
+                <button onclick="handleDrawerStatusAction('ACTIVE')" class="w-full text-center bg-emerald-600/10 hover:bg-emerald-600 border border-emerald-500/30 hover:border-emerald-500 text-emerald-400 hover:text-white text-xs font-bold py-2.5 rounded-md transition-all duration-300 shadow-[0_0_15px_rgba(16,185,129,0.05)]">
+                    Approve
+                </button>
+                <button onclick="handleDrawerStatusAction('ON_LEAVE')" class="w-full text-center bg-[#ca8a04]/10 hover:bg-[#ca8a04] border border-[#ca8a04]/30 hover:border-[#ca8a04] text-[#eab308] hover:text-white text-xs font-bold py-2.5 rounded-md transition-all duration-300 shadow-[0_0_15px_rgba(234,179,8,0.05)]">
+                    Reject
+                </button>
+            </div>
+            <button onclick="closeProfileDrawer()" class="w-full text-center border border-slate-700 hover:border-slate-500 text-slate-400 hover:text-white text-xs font-semibold py-2.5 rounded transition-all duration-200">
+                Close Profile
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Enriched Employee Data
+        const staffData = [
+            { 
+                name: "Ali Ahmed", 
+                title: "Full Stack Developer", 
+                dept: "Engineering", 
+                status: "ACTIVE", 
+                email: "ali.ahmed@codedclouds.com",
+                doj: "15 Jan 2024",
+                phone: "+92 300 1234567",
+                annual: "12 / 15",
+                casual: "05 / 08",
+                medical: "08 / 10",
+                emergencyName: "Muhammad Ahmed (Father)",
+                emergencyPhone: "+92 321 9876543"
+            },
+            { 
+                name: "Sara Khan", 
+                title: "UI/UX Designer", 
+                dept: "Design", 
+                status: "ACTIVE", 
+                email: "sara.khan@codedclouds.com",
+                doj: "10 Feb 2024",
+                phone: "+92 301 7654321",
+                annual: "10 / 15",
+                casual: "04 / 08",
+                medical: "07 / 10",
+                emergencyName: "Tariq Khan (Brother)",
+                emergencyPhone: "+92 322 1122334"
+            },
+            { 
+                name: "Bilal Shah", 
+                title: "Marketing Lead", 
+                dept: "Marketing", 
+                status: "ON_LEAVE", 
+                email: "bilal.shah@codedclouds.com",
+                doj: "01 Mar 2023",
+                phone: "+92 312 3456789",
+                annual: "08 / 15",
+                casual: "03 / 08",
+                medical: "05 / 10",
+                emergencyName: "Yasmeen Shah (Mother)",
+                emergencyPhone: "+92 333 5556677"
+            },
+            { 
+                name: "Zainab", 
+                title: "HR Assistant", 
+                dept: "Human Resources", 
+                status: "ACTIVE", 
+                email: "zainab@codedclouds.com",
+                doj: "22 May 2025",
+                phone: "+92 324 8765432",
+                annual: "14 / 15",
+                casual: "07 / 08",
+                medical: "09 / 10",
+                emergencyName: "Sajid Malik (Husband)",
+                emergencyPhone: "+92 315 4433221"
+            }
+        ];
+
+        let leavesData = [
+            { personnel: "Zainab Malik", type: "Medical Leave", dates: "Jul 12 - Jul 14", reason: "Routine checkup and prescribed bed rest." },
+            { personnel: "Asad Ali", type: "Casual Leave", dates: "Jul 15 - Jul 16", reason: "Family event and urgent travel." }
+        ];
+
+        // Track currently opened employee in drawer
+        let currentSelectedEmployeeName = null;
+
+        // 1. Live Calendar Date Logic
+        function initLiveDate() {
+            const dateElement = document.getElementById("currentLiveDate");
+            if (dateElement) {
+                const today = new Date();
+                const options = { day: 'numeric', month: 'short', year: 'numeric' };
+                dateElement.innerText = today.toLocaleDateString('en-GB', options);
+            }
+        }
+
+        // 2. Animated Counter Counter Worker
+        function animateCounter(elementId, targetValue) {
+            const element = document.getElementById(elementId);
+            if (!element) return;
+            
+            let start = 0;
+            if (targetValue === 0) {
+                element.innerText = "00";
+                return;
+            }
+            const duration = 800; // Snappy speed
+            const stepTime = Math.abs(Math.floor(duration / targetValue));
+            
+            const timer = setInterval(() => {
+                start++;
+                element.innerText = start.toString().padStart(2, '0');
+                if (start >= targetValue) {
+                    clearInterval(timer);
+                    element.innerText = targetValue.toString().padStart(2, '0');
+                }
+            }, stepTime);
+        }
+
+        // 3. Counters & Progress Bars Setup
+        function updateStatistics() {
+            const totalEmpBar = document.getElementById("totalEmpBar");
+            const pendingLeavesBar = document.getElementById("pendingLeavesBar");
+
+            // Trigger Count Animations
+            animateCounter("totalEmpCount", staffData.length);
+            animateCounter("pendingLeavesCount", leavesData.length);
+
+            // Animate Graphical Bars Width smoothly
+            setTimeout(() => {
+                if (totalEmpBar) {
+                    const empPercentage = (staffData.length / 10) * 100;
+                    totalEmpBar.style.width = empPercentage + "%";
+                }
+                if (pendingLeavesBar) {
+                    const leavePercentage = (leavesData.length / 5) * 100;
+                    pendingLeavesBar.style.width = leavePercentage + "%";
+                }
+            }, 200);
+        }
+
+        // 4. UI Injections (Tables with Entry Animations)
+        function renderStaffTable(filteredData) {
+            const tableBody = document.getElementById("staffTableBody");
+            if (!tableBody) return;
+
+            tableBody.innerHTML = filteredData.map((emp, index) => `
+                <tr class="hover:bg-slate-900/50 transition-colors duration-200 opacity-0 scale-[0.98]" style="animation: fadeInUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) ${index * 0.05}s forwards;">
+                    <td class="px-6 py-4 font-semibold text-slate-100">${emp.name}</td>
+                    <td class="px-6 py-4 text-slate-400">${emp.title}</td>
+                    <td class="px-6 py-4 text-slate-400">${emp.dept}</td>
+                    <td class="px-6 py-4">
+                        <span class="px-2 py-0.5 text-[10px] font-semibold rounded ${emp.status === 'ACTIVE' ? 'bg-emerald-950/40 text-emerald-400 border border-emerald-900/50' : 'bg-amber-950/40 text-amber-400 border border-amber-900/50'}">${emp.status}</span>
+                    </td>
+                    <td class="px-6 py-4 text-right">
+                        <button onclick="openProfileDrawer('${emp.name}')" class="text-blue-400 hover:text-blue-300 hover:underline font-medium transition duration-200 focus:outline-none">Access Profile</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // Render pending leave requests
+        function renderLeavesTable() {
+            const leavesTableBody = document.getElementById("leavesTableBody");
+            if (!leavesTableBody) return;
+
+            if (leavesData.length === 0) {
+                leavesTableBody.innerHTML = `<tr><td colspan="5" class="px-6 py-8 text-center text-slate-500 font-medium">No pending leave applications available.</td></tr>`;
+                return;
+            }
+
+            leavesTableBody.innerHTML = leavesData.map((leave, index) => `
+                <tr id="leave-row-${index}" class="hover:bg-slate-900/50 transition-all duration-300 opacity-0 scale-[0.98]" style="animation: fadeInUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) ${index * 0.05}s forwards;">
+                    <td class="px-6 py-4 font-semibold text-slate-100">${leave.personnel}</td>
+                    <td class="px-6 py-4 text-slate-400">${leave.type}</td>
+                    <td class="px-6 py-4 text-slate-500">${leave.dates}</td>
+                    <td class="px-6 py-4 text-slate-400 max-w-xs truncate">${leave.reason}</td>
+                    <td class="px-6 py-4 text-right space-x-2 font-medium">
+                        <button class="text-emerald-400 hover:bg-emerald-500 hover:text-white bg-transparent px-2.5 py-1 rounded border border-emerald-900/60 transition-all duration-200 focus:outline-none" onclick="handleLeaveAction(${index}, 'APPROVE')">Approve</button>
+                        <button class="text-red-400 hover:bg-red-500 hover:text-white bg-transparent px-2.5 py-1 rounded border border-red-900/60 transition-all duration-200 focus:outline-none" onclick="handleLeaveAction(${index}, 'REJECT')">Reject</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // 5. Dynamic Profile Drawer Logic (with Premium Slide Animations)
+        function openProfileDrawer(employeeName) {
+            let employee = staffData.find(emp => emp.name === employeeName);
+            
+            if (!employee) {
+                employee = staffData.find(emp => employeeName.includes(emp.name) || emp.name.includes(employeeName));
+            }
+
+            if (!employee) return;
+
+            // Set current active employee tracker
+            currentSelectedEmployeeName = employee.name;
+
+            // Update details content
+            document.getElementById("drawerName").innerText = employee.name;
+            document.getElementById("drawerTitle").innerText = employee.title;
+            document.getElementById("drawerDept").innerText = employee.dept;
+            document.getElementById("drawerDOJ").innerText = employee.doj;
+            document.getElementById("drawerEmail").innerText = employee.email;
+            document.getElementById("drawerPhone").innerText = employee.phone;
+            
+            document.getElementById("annualBalance").innerText = employee.annual;
+            document.getElementById("casualBalance").innerText = employee.casual;
+            document.getElementById("medicalBalance").innerText = employee.medical;
+
+            document.getElementById("drawerEmergencyName").innerText = employee.emergencyName;
+            document.getElementById("drawerEmergencyPhone").innerText = employee.emergencyPhone;
+            
+            // Generate filename with .pdf
+            const normalizedFileName = employee.name.toLowerCase().replace(/\s+/g, '_') + "_contract.pdf";
+            document.getElementById("drawerDocName").innerText = normalizedFileName;
+
+            const initials = employee.name.split(' ').map(n => n[0]).join('').substring(0,2).toUpperCase();
+            document.getElementById("drawerAvatar").innerText = initials;
+
+            const statusEl = document.getElementById("drawerStatus");
+            statusEl.innerText = employee.status;
+            if (employee.status === 'ACTIVE') {
+                statusEl.className = "inline-block px-2 py-0.5 text-[10px] font-bold rounded mt-1 bg-emerald-950/40 text-emerald-400 border border-emerald-900/50";
+            } else {
+                statusEl.className = "inline-block px-2 py-0.5 text-[10px] font-bold rounded mt-1 bg-amber-950/40 text-amber-400 border border-amber-900/50";
+            }
+
+            // Slide in animation triggers
+            const drawer = document.getElementById("profileDrawer");
+            const backdrop = document.getElementById("drawerBackdrop");
+
+            backdrop.classList.remove("invisible", "opacity-0");
+            backdrop.classList.add("opacity-100");
+
+            drawer.classList.remove("translate-x-full");
+        }
+
+        function closeProfileDrawer() {
+            const drawer = document.getElementById("profileDrawer");
+            const backdrop = document.getElementById("drawerBackdrop");
+
+            // Slide out animations triggers
+            backdrop.classList.remove("opacity-100");
+            backdrop.classList.add("opacity-0");
+            
+            // Wait for transiton end to set invisible
+            setTimeout(() => {
+                if (backdrop.classList.contains("opacity-0")) {
+                    backdrop.classList.add("invisible");
+                }
+            }, 400);
+
+            drawer.classList.add("translate-x-full");
+            currentSelectedEmployeeName = null;
+        }
+
+        // FIXED: Real PDF generation using jsPDF library
+        function downloadEmployeeDocument() {
+            if (!currentSelectedEmployeeName) return;
+            
+            const targetEmp = staffData.find(emp => emp.name === currentSelectedEmployeeName);
+            if (!targetEmp) return;
+
+            const fileName = currentSelectedEmployeeName.toLowerCase().replace(/\s+/g, '_') + "_contract.pdf";
+            
+            // Access jsPDF from window object
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            
+            // --- Premium PDF Formatting ---
+            // Title Header
+            doc.setFont("helvetica", "bold");
+            doc.setFontSize(20);
+            doc.setTextColor(11, 19, 41); // Deep Indigo
+            doc.text("CODED CLOUDS - HR OFFICIAL RECORD", 14, 22);
+            
+            // Accent Line
+            doc.setLineWidth(0.8);
+            doc.setDrawColor(59, 130, 246); // Blue Accent
+            doc.line(14, 26, 196, 26);
+            
+            // Subtitle
+            doc.setFont("helvetica", "normal");
+            doc.setFontSize(12);
+            doc.setTextColor(100, 116, 139);
+            doc.text("EMPLOYMENT CONTRACT VERIFICATION RECEIPT", 14, 34);
+            
+            // Profile Box Outline
+            doc.setDrawColor(226, 232, 240);
+            doc.setLineWidth(0.3);
+            doc.rect(14, 42, 182, 72);
+            
+            // Table Fields (Bold labels, Normal data values)
+            doc.setFont("helvetica", "bold");
+            doc.setTextColor(15, 23, 42);
+            doc.setFontSize(11);
+            
+            doc.text("Employee Name:", 20, 52);
+            doc.text("Job Title:", 20, 62);
+            doc.text("Department:", 20, 72);
+            doc.text("Joined Date:", 20, 82);
+            doc.text("Email Address:", 20, 92);
+            doc.text("Document Status:", 20, 102);
+
+            doc.setFont("helvetica", "normal");
+            doc.setTextColor(71, 85, 105);
+            
+            doc.text(`${targetEmp.name}`, 65, 52);
+            doc.text(`${targetEmp.title}`, 65, 62);
+            doc.text(`${targetEmp.dept}`, 65, 72);
+            doc.text(`${targetEmp.doj}`, 65, 82);
+            doc.text(`${targetEmp.email}`, 65, 92);
+            
+            doc.setFont("helvetica", "bold");
+            doc.setTextColor(16, 185, 129); // Emerald Green for verified/active status
+            doc.text("VERIFIED & ACTIVE", 65, 102);
+            
+            // Footer Info
+            doc.setFont("helvetica", "italic");
+            doc.setFontSize(9);
+            doc.setTextColor(148, 163, 184);
+            doc.text(`Generated dynamically via Sarah Khan (HR Admin) on: ${new Date().toLocaleDateString('en-GB')}`, 14, 130);
+            doc.text("This document is a certified digital record. No physical signature required.", 14, 136);
+            
+            // Download the actual PDF
+            doc.save(fileName);
+        }
+
+        // Live Status Changer from Profile Drawer
+        function handleDrawerStatusAction(newStatus) {
+            if (!currentSelectedEmployeeName) return;
+
+            const targetEmp = staffData.find(emp => emp.name === currentSelectedEmployeeName);
+            if (targetEmp) {
+                targetEmp.status = newStatus;
+                
+                // Real-time table content refresh & UI status render
+                const selectedDropdownVal = document.getElementById("statusFilterDropdown").value;
+                if (selectedDropdownVal === "ALL") {
+                    renderStaffTable(staffData);
+                } else {
+                    const filtered = staffData.filter(emp => emp.status === selectedDropdownVal);
+                    renderStaffTable(filtered);
+                }
+
+                // Smoothly update details in drawer right away without needing to reopen
+                openProfileDrawer(targetEmp.name);
+                updateStatistics();
+            }
+        }
+
+        // Leave Approval/Rejection transitions
+        function handleLeaveAction(index, action) {
+            const row = document.getElementById(`leave-row-${index}`);
+            const personnelName = leavesData[index].personnel;
+
+            if (action === 'REJECT') {
+                const reason = prompt(`Enter reason to reject ${personnelName}'s leave application:`);
+                if (reason === null) return;
+            }
+
+            row.style.transition = "all 0.5s cubic-bezier(0.16, 1, 0.3, 1)";
+            row.style.opacity = "0";
+            row.style.transform = "translateX(40px) scale(0.95)";
+
+            setTimeout(() => {
+                leavesData.splice(index, 1);
+                
+                if (action === 'APPROVE') {
+                    const targetEmp = staffData.find(emp => personnelName.includes(emp.name) || emp.name.includes(personnelName.split(' ')[0]));
+                    if (targetEmp) {
+                        targetEmp.status = "ON_LEAVE";
+                    }
+                }
+
+                renderLeavesTable();
+                renderStaffTable(staffData);
+                updateStatistics();
+            }, 450);
+        }
+
+        // Dropdown Filter
+        const filterDropdown = document.getElementById("statusFilterDropdown");
+        if (filterDropdown) {
+            filterDropdown.addEventListener("change", (e) => {
+                const selectedStatus = e.target.value;
+                if (selectedStatus === "ALL") {
+                    renderStaffTable(staffData);
+                } else {
+                    const filtered = staffData.filter(emp => emp.status === selectedStatus);
+                    renderStaffTable(filtered);
+                }
+            });
+        }
+
+        // Initialize App Execution
+        initLiveDate();
+        updateStatistics();
+        renderStaffTable(staffData);
+        renderLeavesTable();
+    </script>
+</body>
+</html>

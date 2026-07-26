@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Performance Logs Dashboard</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            background-color: #0b0f19;
+            color: #f8fafc;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0b0f19;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1e293b;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #334155;
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-[#070a12] text-slate-100 flex flex-col md:flex-row relative overflow-x-hidden">
+
+    <!-- BACKGROUND VIDEO WITH OVERLAY -->
+    <div class="fixed inset-0 w-full h-full -z-10 overflow-hidden">
+        <video autoplay loop muted playsinline class="w-full h-full object-cover opacity-25">
+            <source src="BG-tech.mp4" type="video/mp4">
+        </video>
+        <!-- Dark Overlay for Readability -->
+        <div class="absolute inset-0 bg-[#070a12]/80 backdrop-blur-[2px]"></div>
+    </div>
+
+    <!-- SIDEBAR NAVIGATION -->
+    <aside class="w-full md:w-64 bg-[#050811]/90 border-b md:border-b-0 md:border-r border-slate-800/80 p-5 flex flex-col justify-between shrink-0 min-h-screen backdrop-blur-md">
+        <div>
+            <!-- Header Brand Logo & Title -->
+            <div class="flex items-center gap-3 mb-8">
+                <div class="w-10 h-10 rounded-xl bg-slate-900/80 border border-slate-700/60 flex items-center justify-center p-1.5 shadow-inner overflow-hidden shrink-0">
+                    <img src="Logo.png" alt="Coded Clouds Logo" class="w-full h-full object-contain">
+                </div>
+                <div>
+                    <h2 class="font-black text-sm tracking-wide text-slate-100 uppercase">CODED CLOUDS</h2>
+                    <p class="text-[10px] tracking-wider text-blue-400/90 font-mono font-semibold">HR_PANEL</p>
+                </div>
+            </div>
+
+            <!-- Navigation Matrix Menu -->
+            <div class="space-y-6">
+                <div class="text-[10px] font-bold text-slate-500 tracking-wider uppercase font-mono">
+                    NAVIGATION MATRIX
+                </div>
+
+                <nav class="space-y-1.5 font-medium text-sm">
+                    <a href="hr.html" class="flex items-center px-3.5 py-2.5 rounded-lg text-slate-400 hover:text-slate-200 hover:bg-slate-900/50 transition">
+                        Staff Directory
+                    </a>
+                    <a href="leaves.html" class="flex items-center px-3.5 py-2.5 rounded-lg text-slate-400 hover:text-slate-200 hover:bg-slate-900/50 transition">
+                        Leave Requests
+                    </a>
+                    <a href="payroll.html" class="flex items-center px-3.5 py-2.5 rounded-lg text-slate-400 hover:text-slate-200 hover:bg-slate-900/50 transition">
+                        Payroll Systems
+                    </a>
+                    <a href="performance.html" class="flex items-center px-3.5 py-2.5 rounded-r-lg bg-[#11192b]/90 text-blue-400 font-semibold border-l-4 border-blue-500 -ml-5 pl-[17px] shadow-sm transition">
+                        Performance Logs
+                    </a>
+                </nav>
+            </div>
+        </div>
+
+        <!-- Terminal Logout Action -->
+        <div class="pt-6 mt-6 border-t border-slate-800/60">
+            <a href="login.html" class="block text-center w-full py-2.5 px-4 rounded-lg border border-red-900/40 bg-red-950/20 hover:bg-red-950/40 text-red-400 text-xs font-bold tracking-wider uppercase transition">
+                TERMINAL LOGOUT
+            </a>
+        </div>
+    </aside>
+
+    <!-- MAIN DASHBOARD CONTENT AREA -->
+    <main class="flex-1 p-4 lg:p-6 overflow-y-auto">
+
+        <!-- Top Header & Global Filters -->
+        <header class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 mb-6 bg-slate-900/60 border border-slate-800 p-4 rounded-xl backdrop-blur-md">
+            <div>
+                <h1 class="text-xl lg:text-2xl font-bold bg-gradient-to-r from-blue-400 to-indigo-400 bg-clip-text text-transparent mb-1">
+                    Performance Logs Dashboard
+                </h1>
+                <p class="text-xs text-slate-400">Real-time workforce performance & payroll allocation</p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-3 text-xs">
+                <!-- Filter: Department -->
+                <div class="flex flex-col">
+                    <label class="text-slate-400 mb-1">Department</label>
+                    <select id="filterDept" onchange="updateDashboardData()" class="bg-slate-900/80 border border-slate-700 text-slate-300 px-3 py-1.5 rounded-lg focus:outline-none hover:border-blue-500 transition">
+                        <option value="all">All Departments</option>
+                        <option value="engineering">Engineering</option>
+                        <option value="hr">HR & Operations</option>
+                        <option value="design">UI/UX Design</option>
+                        <option value="sales">Marketing & Sales</option>
+                        <option value="finance">Finance</option>
+                    </select>
+                </div>
+
+                <!-- Filter: Role Level -->
+                <div class="flex flex-col">
+                    <label class="text-slate-400 mb-1">Role Level</label>
+                    <select id="filterRole" onchange="updateDashboardData()" class="bg-slate-900/80 border border-slate-700 text-slate-300 px-3 py-1.5 rounded-lg focus:outline-none hover:border-blue-500 transition">
+                        <option value="all">All Levels</option>
+                        <option value="junior">Junior</option>
+                        <option value="mid">Mid-Level</option>
+                        <option value="senior">Senior / Lead</option>
+                    </select>
+                </div>
+
+                <!-- Filter: Salary Tier -->
+                <div class="flex flex-col">
+                    <label class="text-slate-400 mb-1">Pay Tier</label>
+                    <select id="filterTier" onchange="updateDashboardData()" class="bg-slate-900/80 border border-slate-700 text-slate-300 px-3 py-1.5 rounded-lg focus:outline-none hover:border-blue-500 transition">
+                        <option value="all">All Tiers</option>
+                        <option value="tier1">Tier 1 (High)</option>
+                        <option value="tier2">Tier 2 (Mid)</option>
+                        <option value="tier3">Tier 3 (Base)</option>
+                    </select>
+                </div>
+            </div>
+        </header>
+
+        <!-- Top Key Metrics Cards -->
+        <section class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3 mb-6">
+            <div class="bg-slate-900/50 border border-slate-800 p-3.5 rounded-xl backdrop-blur-md">
+                <div class="flex justify-between items-center mb-1 text-slate-400 text-xs">
+                    <span>Active Employees</span>
+                    <i class="fa-solid fa-users text-blue-400"></i>
+                </div>
+                <div class="text-xl font-bold text-slate-100" id="m_emp">2.3K</div>
+            </div>
+
+            <div class="bg-slate-900/50 border border-slate-800 p-3.5 rounded-xl backdrop-blur-md">
+                <div class="flex justify-between items-center mb-1 text-slate-400 text-xs">
+                    <span>Sick Leaves</span>
+                    <i class="fa-solid fa-notes-medical text-amber-400"></i>
+                </div>
+                <div class="text-xl font-bold text-slate-100" id="m_sick">432 Days</div>
+            </div>
+
+            <div class="bg-slate-900/50 border border-slate-800 p-3.5 rounded-xl backdrop-blur-md">
+                <div class="flex justify-between items-center mb-1 text-slate-400 text-xs">
+                    <span>Casual Leaves</span>
+                    <i class="fa-solid fa-umbrella-beach text-teal-400"></i>
+                </div>
+                <div class="text-xl font-bold text-slate-100" id="m_casual">532 Days</div>
+            </div>
+
+            <div class="bg-slate-900/50 border border-slate-800 p-3.5 rounded-xl backdrop-blur-md">
+                <div class="flex justify-between items-center mb-1 text-slate-400 text-xs">
+                    <span>Overtime Hours</span>
+                    <i class="fa-solid fa-business-time text-indigo-400"></i>
+                </div>
+                <div class="text-xl font-bold text-slate-100" id="m_overtime">1,394 Hrs</div>
+            </div>
+
+            <div class="bg-slate-900/50 border border-slate-800 p-3.5 rounded-xl backdrop-blur-md">
+                <div class="flex justify-between items-center mb-1 text-slate-400 text-xs">
+                    <span>Avg Tenure</span>
+                    <i class="fa-solid fa-user-clock text-purple-400"></i>
+                </div>
+                <div class="text-xl font-bold text-slate-100" id="m_tenure">2.7 Years</div>
+            </div>
+
+            <div class="bg-slate-900/50 border border-slate-800 p-3.5 rounded-xl backdrop-blur-md">
+                <div class="flex justify-between items-center mb-1 text-slate-400 text-xs">
+                    <span>Avg Absenteeism</span>
+                    <i class="fa-solid fa-user-xmark text-rose-400"></i>
+                </div>
+                <div class="text-xl font-bold text-slate-100" id="m_absent">5.6 Days</div>
+            </div>
+        </section>
+
+        <!-- Main Dashboard Body Grid (Equalized Rows & Heights) -->
+        <section class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-stretch">
+
+            <!-- Column 1 & 2: Left Side Cards -->
+            <div class="lg:col-span-2 space-y-6 flex flex-col justify-between">
+
+                <!-- Top Left Large Card: Leave Trends -->
+                <div class="bg-slate-900/50 border border-slate-800 p-5 rounded-xl backdrop-blur-md flex-1 flex flex-col justify-between">
+                    <h3 class="text-sm font-semibold text-slate-300 mb-2 flex items-center gap-2">
+                        <i class="fa-solid fa-chart-line text-blue-400"></i> Monthly Leave Trends Comparison
+                    </h3>
+                    <div class="h-60 relative w-full flex-1">
+                        <canvas id="trendChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Bottom Row (Left 2 Cards) -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+                    <!-- Bottom Left 1: Overtime -->
+                    <div class="bg-slate-900/50 border border-slate-800 p-5 rounded-xl backdrop-blur-md h-[270px] flex flex-col justify-between">
+                        <h3 class="text-sm font-semibold text-slate-300 mb-1 flex items-center gap-2">
+                            <i class="fa-solid fa-clock text-indigo-400"></i> Overtime Distribution
+                        </h3>
+                        <div class="h-52 relative w-full">
+                            <canvas id="overtimeChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Bottom Left 2: Absenteeism -->
+                    <div class="bg-slate-900/50 border border-slate-800 p-5 rounded-xl backdrop-blur-md h-[270px] flex flex-col justify-between">
+                        <h3 class="text-sm font-semibold text-slate-300 mb-1 flex items-center gap-2">
+                            <i class="fa-solid fa-user-minus text-rose-400"></i> Avg Absenteeism (Days)
+                        </h3>
+                        <div class="h-52 relative w-full">
+                            <canvas id="absenteeismChart"></canvas>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Column 3: Right Side Cards -->
+            <div class="space-y-6 flex flex-col justify-between">
+
+                <!-- Top Right Large Card: Performance Rating (Equalized with Leave Trends) -->
+                <div class="bg-slate-900/50 border border-slate-800 p-5 rounded-xl backdrop-blur-md flex-1 flex flex-col justify-between">
+                    <h3 class="text-sm font-semibold text-slate-300 mb-3 flex items-center gap-2">
+                        <i class="fa-solid fa-star text-amber-400"></i> Performance Rating Distribution
+                    </h3>
+                    <div class="space-y-3 text-xs flex-1 flex flex-col justify-around">
+                        <div>
+                            <div class="flex justify-between mb-1">
+                                <span class="text-slate-400">Rating 4 (Exceeds)</span>
+                                <span class="font-bold text-slate-200" id="r4_txt">700</span>
+                            </div>
+                            <div class="w-full bg-slate-800 h-1.5 rounded-full overflow-hidden">
+                                <div id="r4_bar" class="bg-blue-500 h-full transition-all duration-300" style="width: 35%"></div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="flex justify-between mb-1">
+                                <span class="text-slate-400">Rating 3 (Meets)</span>
+                                <span class="font-bold text-slate-200" id="r3_txt">500</span>
+                            </div>
+                            <div class="w-full bg-slate-800 h-1.5 rounded-full overflow-hidden">
+                                <div id="r3_bar" class="bg-teal-500 h-full transition-all duration-300" style="width: 25%"></div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="flex justify-between mb-1">
+                                <span class="text-slate-400">Rating 2 (Needs Improvement)</span>
+                                <span class="font-bold text-slate-200" id="r2_txt">400</span>
+                            </div>
+                            <div class="w-full bg-slate-800 h-1.5 rounded-full overflow-hidden">
+                                <div id="r2_bar" class="bg-amber-500 h-full transition-all duration-300" style="width: 20%"></div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="flex justify-between mb-1">
+                                <span class="text-slate-400">Rating 1 (Unsatisfactory)</span>
+                                <span class="font-bold text-slate-200" id="r1_txt">300</span>
+                            </div>
+                            <div class="w-full bg-slate-800 h-1.5 rounded-full overflow-hidden">
+                                <div id="r1_bar" class="bg-rose-500 h-full transition-all duration-300" style="width: 12%"></div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="flex justify-between mb-1">
+                                <span class="text-slate-400">Rating 5 (Outstanding)</span>
+                                <span class="font-bold text-slate-200" id="r5_txt">200</span>
+                            </div>
+                            <div class="w-full bg-slate-800 h-1.5 rounded-full overflow-hidden">
+                                <div id="r5_bar" class="bg-indigo-500 h-full transition-all duration-300" style="width: 8%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bottom Right 3rd Table: Salary Density Matrix (Equalized with other 2 bottom cards) -->
+                <div class="bg-slate-900/50 border border-slate-800 p-5 rounded-xl backdrop-blur-md h-[270px] flex flex-col justify-between">
+                    <h3 class="text-sm font-semibold text-slate-300 mb-1 flex items-center gap-2">
+                        <i class="fa-solid fa-border-all text-blue-400"></i> Salary Density Matrix
+                    </h3>
+                    <div class="overflow-x-auto flex-1 flex items-center">
+                        <table class="w-full text-center text-xs">
+                            <thead>
+                                <tr class="text-slate-500 border-b border-slate-800/80">
+                                    <th class="p-1.5">L1</th>
+                                    <th class="p-1.5">L2</th>
+                                    <th class="p-1.5">L3</th>
+                                    <th class="p-1.5">L4</th>
+                                    <th class="p-1.5">L5</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-800/50" id="salaryHeatmapBody">
+                                <tr>
+                                    <td data-base="56" class="p-2.5 bg-blue-900/40 text-blue-300 font-bold rounded">56</td>
+                                    <td data-base="21" class="p-2.5 bg-blue-950/30 text-blue-400 font-bold rounded">21</td>
+                                    <td data-base="18" class="p-2.5 bg-blue-950/20 text-blue-400 font-bold rounded">18</td>
+                                    <td data-base="67" class="p-2.5 bg-blue-800/60 text-blue-200 font-bold rounded">67</td>
+                                    <td data-base="23" class="p-2.5 bg-blue-950/30 text-blue-400 font-bold rounded">23</td>
+                                </tr>
+                                <tr>
+                                    <td data-base="30" class="p-2.5 bg-blue-950/30 text-blue-400 font-bold rounded">30</td>
+                                    <td data-base="77" class="p-2.5 bg-blue-800/70 text-blue-200 font-bold rounded">77</td>
+                                    <td data-base="69" class="p-2.5 bg-blue-800/60 text-blue-200 font-bold rounded">69</td>
+                                    <td data-base="20" class="p-2.5 bg-blue-950/30 text-blue-400 font-bold rounded">20</td>
+                                    <td data-base="45" class="p-2.5 bg-blue-900/40 text-blue-300 font-bold rounded">45</td>
+                                </tr>
+                                <tr>
+                                    <td data-base="87" class="p-2.5 bg-blue-800/80 text-white font-bold rounded">87</td>
+                                    <td data-base="93" class="p-2.5 bg-blue-700/80 text-white font-bold rounded">93</td>
+                                    <td data-base="56" class="p-2.5 bg-blue-900/40 text-blue-300 font-bold rounded">56</td>
+                                    <td data-base="44" class="p-2.5 bg-blue-900/40 text-blue-300 font-bold rounded">44</td>
+                                    <td data-base="23" class="p-2.5 bg-blue-950/30 text-blue-400 font-bold rounded">23</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+    </main>
+
+    <!-- Script Section -->
+    <script>
+        Chart.defaults.color = '#94a3b8';
+        Chart.defaults.font.family = 'system-ui, sans-serif';
+
+        // 1. Line Chart
+        const ctxTrend = document.getElementById('trendChart').getContext('2d');
+        const trendChartInstance = new Chart(ctxTrend, {
+            type: 'line',
+            data: {
+                labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                datasets: [
+                    {
+                        label: 'Casual Leaves',
+                        data: [1.2, 2.1, 1.7, 2.0, 1.4, 1.6],
+                        borderColor: '#38bdf8',
+                        backgroundColor: 'rgba(56, 189, 248, 0.1)',
+                        borderWidth: 2,
+                        fill: true,
+                        tension: 0.35
+                    },
+                    {
+                        label: 'Sick Leaves',
+                        data: [1.5, 2.3, 2.1, 2.0, 1.6, 1.8],
+                        borderColor: '#fbbf24',
+                        backgroundColor: 'rgba(251, 191, 36, 0.1)',
+                        borderWidth: 2,
+                        fill: true,
+                        tension: 0.35
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { position: 'top', labels: { boxWidth: 12, font: { size: 11 } } } },
+                scales: {
+                    x: { grid: { color: '#1e293b' } },
+                    y: { grid: { color: '#1e293b' }, beginAtZero: true }
+                }
+            }
+        });
+
+        // 2. Bar Chart
+        const ctxOvertime = document.getElementById('overtimeChart').getContext('2d');
+        const overtimeChartInstance = new Chart(ctxOvertime, {
+            type: 'bar',
+            data: {
+                labels: ['Eng', 'HR', 'Des', 'Mkt', 'Fin', 'Ops'],
+                datasets: [
+                    { label: 'Weekday', data: [20, 12, 15, 4, 5, 6], backgroundColor: '#6366f1' },
+                    { label: 'Weekend', data: [17, 15, 16, 7, 7, 8], backgroundColor: '#818cf8' }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { position: 'top', labels: { boxWidth: 10, font: { size: 10 } } } },
+                scales: { x: { grid: { display: false } }, y: { grid: { color: '#1e293b' }, beginAtZero: true } }
+            }
+        });
+
+        // 3. Absenteeism Chart
+        const ctxAbsenteeism = document.getElementById('absenteeismChart').getContext('2d');
+        const absenteeismChartInstance = new Chart(ctxAbsenteeism, {
+            type: 'bar',
+            data: {
+                labels: ['Eng', 'HR', 'Des', 'Mkt', 'Fin', 'Ops'],
+                datasets: [{ label: 'Days / Employee', data: [3.2, 1.1, 1.4, 1.7, 1.5, 4.0], backgroundColor: '#f43f5e', borderRadius: 4 }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: { x: { grid: { display: false } }, y: { grid: { color: '#1e293b' }, beginAtZero: true } }
+            }
+        });
+
+        // Dynamic Filters Logic
+        function updateDashboardData() {
+            const dept = document.getElementById('filterDept').value;
+            const role = document.getElementById('filterRole').value;
+            const tier = document.getElementById('filterTier').value;
+
+            let factor = 1.0;
+            if (dept === 'engineering') factor *= 1.25;
+            if (dept === 'sales') factor *= 0.8;
+            if (role === 'senior') factor *= 1.15;
+            if (tier === 'tier1') factor *= 1.3;
+
+            document.getElementById('m_emp').innerText = (2.3 * factor).toFixed(1) + 'K';
+            document.getElementById('m_sick').innerText = Math.round(432 * factor) + ' Days';
+            document.getElementById('m_casual').innerText = Math.round(532 * factor) + ' Days';
+            document.getElementById('m_overtime').innerText = Math.round(1394 * factor).toLocaleString() + ' Hrs';
+            document.getElementById('m_tenure').innerText = (2.7 * factor).toFixed(1) + ' Years';
+            document.getElementById('m_absent').innerText = (5.6 / factor).toFixed(1) + ' Days';
+
+            const r4 = Math.round(700 * factor);
+            const r3 = Math.round(500 * factor);
+            const r2 = Math.round(400 * factor);
+            const r1 = Math.round(300 * factor);
+            const r5 = Math.round(200 * factor);
+            const totalR = r1 + r2 + r3 + r4 + r5;
+
+            document.getElementById('r4_txt').innerText = r4;
+            document.getElementById('r3_txt').innerText = r3;
+            document.getElementById('r2_txt').innerText = r2;
+            document.getElementById('r1_txt').innerText = r1;
+            document.getElementById('r5_txt').innerText = r5;
+
+            document.getElementById('r4_bar').style.width = (r4 / totalR * 100) + '%';
+            document.getElementById('r3_bar').style.width = (r3 / totalR * 100) + '%';
+            document.getElementById('r2_bar').style.width = (r2 / totalR * 100) + '%';
+            document.getElementById('r1_bar').style.width = (r1 / totalR * 100) + '%';
+            document.getElementById('r5_bar').style.width = (r5 / totalR * 100) + '%';
+
+            trendChartInstance.data.datasets[0].data = [1.2, 2.1, 1.7, 2.0, 1.4, 1.6].map(v => (v * factor).toFixed(1));
+            trendChartInstance.data.datasets[1].data = [1.5, 2.3, 2.1, 2.0, 1.6, 1.8].map(v => (v * factor).toFixed(1));
+            trendChartInstance.update();
+
+            overtimeChartInstance.data.datasets[0].data = [20, 12, 15, 4, 5, 6].map(v => Math.round(v * factor));
+            overtimeChartInstance.data.datasets[1].data = [17, 15, 16, 7, 7, 8].map(v => Math.round(v * factor));
+            overtimeChartInstance.update();
+
+            absenteeismChartInstance.data.datasets[0].data = [3.2, 1.1, 1.4, 1.7, 1.5, 4.0].map(v => (v / factor).toFixed(1));
+            absenteeismChartInstance.update();
+
+            const heatmapTable = document.getElementById('salaryHeatmapBody');
+            heatmapTable.querySelectorAll('tr').forEach(row => {
+                row.querySelectorAll('td').forEach(cell => {
+                    let baseVal = parseInt(cell.getAttribute('data-base')) || 25;
+                    cell.innerText = Math.round(baseVal * factor);
+                });
+            });
+        }
+
+        // Cross-tab sync via localStorage (Leaves/HR interactions)
+        window.addEventListener('storage', (e) => {
+            if (e.key === 'live_sick_leaves') {
+                document.getElementById('m_sick').innerText = e.newValue + ' Days';
+            }
+            if (e.key === 'live_active_emp') {
+                document.getElementById('m_emp').innerText = e.newValue + 'K';
+            }
+        });
+    </script>
+</body>
+</html>
