@@ -1,22 +1,833 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>D Panel - Dev</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Coded Clouds - Developer Performance Portal</title>
+  
+  <!-- Font Awesome & Chart.js -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    :root {
+      --bg-dark: #080c14;
+      --card-bg: rgba(17, 24, 39, 0.7);
+      --sidebar-bg: #0d121f;
+      --accent-blue: #3b82f6;
+      --accent-cyan: #06b6d4;
+      --border-color: rgba(255, 255, 255, 0.08);
+      --text-main: #f3f4f6;
+      --text-muted: #9ca3af;
+      
+      --glow-blue: rgba(59, 130, 246, 0.5);
+      --glow-green: rgba(16, 185, 129, 0.5);
+      --glow-red: rgba(239, 68, 68, 0.5);
+      --glow-purple: rgba(139, 92, 246, 0.5);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Inter, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      display: flex;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Sidebar Styles */
+    .sidebar {
+      width: 260px;
+      background-color: var(--sidebar-bg);
+      border-right: 1px solid var(--border-color);
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      z-index: 10;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: bold;
+      font-size: 1.15rem;
+      margin-bottom: 30px;
+      color: #fff;
+    }
+
+    .brand img {
+      height: 34px;
+      width: auto;
+      filter: drop-shadow(0 0 8px var(--glow-blue));
+    }
+
+    .btn-return {
+      width: 100%;
+      padding: 12px;
+      background: rgba(59, 130, 246, 0.08);
+      color: var(--accent-blue);
+      border: 1px solid rgba(59, 130, 246, 0.3);
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.3s ease;
+      margin-bottom: 25px;
+    }
+
+    .btn-return:hover {
+      background: var(--accent-blue);
+      color: #fff;
+      box-shadow: 0 0 15px var(--glow-blue);
+    }
+
+    .menu-section-title {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      margin-bottom: 14px;
+    }
+
+    .nav-links {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .nav-item {
+      padding: 12px 16px;
+      border-radius: 10px;
+      color: var(--text-muted);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.92rem;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .nav-item:hover, .nav-item.active {
+      background: rgba(255, 255, 255, 0.05);
+      color: #fff;
+      border-left: 4px solid var(--accent-cyan);
+      transform: translateX(4px);
+    }
+
+    .btn-logout {
+      width: 100%;
+      padding: 12px;
+      background: rgba(239, 68, 68, 0.08);
+      color: #ef4444;
+      border: 1px solid rgba(239, 68, 68, 0.2);
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.3s ease;
+    }
+
+    .btn-logout:hover {
+      background: #ef4444;
+      color: #fff;
+      box-shadow: 0 0 15px var(--glow-red);
+    }
+
+    /* Main Content Area */
+    .main-content {
+      flex: 1;
+      padding: 30px;
+      overflow-y: auto;
+    }
+
+    /* Top Header & Dropdown Controls */
+    .header-card {
+      background: var(--card-bg);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 20px 24px;
+      margin-bottom: 25px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 15px;
+    }
+
+    .welcome-title {
+      font-size: 1.5rem;
+      font-weight: 700;
+      background: linear-gradient(90deg, #ffffff, var(--accent-cyan));
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 4px;
+    }
+
+    .subtitle {
+      color: var(--text-muted);
+      font-size: 0.88rem;
+    }
+
+    /* Custom Dropdown Group Styling */
+    .filter-group {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .filter-group label {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-right: 4px;
+    }
+
+    .custom-select {
+      background: #0d121f;
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+      padding: 8px 12px;
+      border-radius: 8px;
+      outline: none;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: border-color 0.3s ease;
+    }
+
+    .custom-select:hover, .custom-select:focus {
+      border-color: var(--accent-blue);
+    }
+
+    /* Metrics Grid */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 20px;
+      margin-bottom: 25px;
+    }
+
+    .metric-card {
+      background: var(--card-bg);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+      cursor: pointer;
+    }
+
+    .metric-card:hover {
+      transform: translateY(-8px);
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    .card-commits:hover { box-shadow: 0 10px 25px -5px var(--glow-blue); }
+    .card-prs:hover { box-shadow: 0 10px 25px -5px var(--glow-green); }
+    .card-bugs:hover { box-shadow: 0 10px 25px -5px var(--glow-red); }
+    .card-score:hover { box-shadow: 0 10px 25px -5px var(--glow-purple); }
+
+    .metric-info p {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .metric-info h2 {
+      font-size: 1.7rem;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+    }
+
+    .metric-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.25rem;
+    }
+
+    .icon-blue { background: rgba(59, 130, 246, 0.15); color: #3b82f6; }
+    .icon-green { background: rgba(16, 185, 129, 0.15); color: #10b981; }
+    .icon-red { background: rgba(239, 68, 68, 0.15); color: #ef4444; }
+    .icon-purple { background: rgba(139, 92, 246, 0.15); color: #8b5cf6; }
+
+    /* Charts Grid */
+    .charts-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+      margin-bottom: 25px;
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+      animation: fadeIn 0.4s ease forwards;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: var(--card-bg);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 24px;
+      margin-bottom: 20px;
+    }
+
+    .card-title-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .card-title {
+      font-size: 1.05rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .chart-container {
+      position: relative;
+      height: 280px;
+      width: 100%;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+
+    th {
+      padding: 12px 16px;
+      color: var(--text-muted);
+      font-size: 0.82rem;
+      font-weight: 600;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    td {
+      padding: 16px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+      font-size: 0.9rem;
+    }
+
+    .badge {
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      display: inline-block;
+    }
+
+    .badge-green { background: rgba(16, 185, 129, 0.15); color: #10b981; border: 1px solid rgba(16, 185, 129, 0.3); }
+    .badge-orange { background: rgba(245, 158, 11, 0.15); color: #f59e0b; border: 1px solid rgba(245, 158, 11, 0.3); }
+    .badge-red { background: rgba(239, 68, 68, 0.15); color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.3); }
+
+    .action-btn {
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-assign { background: var(--accent-blue); color: #fff; margin-right: 6px; }
+    .btn-assign:hover { background: #2563eb; box-shadow: 0 0 10px var(--glow-blue); }
+    .btn-edit { background: rgba(255, 255, 255, 0.08); color: var(--text-main); border: 1px solid var(--border-color); }
+    .btn-edit:hover { background: rgba(255, 255, 255, 0.15); }
+
+    @media (max-width: 1024px) {
+      .metrics-grid { grid-template-columns: repeat(2, 1fr); }
+      .charts-grid { grid-template-columns: 1fr; }
+    }
+  </style>
 </head>
-<body class="bg-slate-900 text-white flex">
-    <div class="w-60 h-screen bg-slate-800 p-5">
-        <h2 class="text-xl font-bold text-amber-400 mb-6">D Panel (Dev)</h2>
-        <ul class="space-y-3">
-            <li><a href="#" class="block bg-amber-600 p-2 rounded">Git Repos</a></li>
-            <li><a href="login.html" class="block bg-red-600 text-center p-2 rounded mt-10">Logout</a></li>
-        </ul>
+<body>
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div>
+      <div class="brand">
+        <img src="Logo.png" alt="Logo">
+        <span>Coded Clouds</span>
+      </div>
+
+      <button class="btn-return" onclick="window.location.href='Admin.html'">
+        <i class="fa-solid fa-arrow-left" style="margin-right: 6px;"></i> Return to Admin
+      </button>
+
+      <div class="menu-section-title">Developer Menu</div>
+      <ul class="nav-links">
+        <li class="nav-item active" onclick="switchTab('dashboard', this)">
+          <i class="fa-solid fa-chart-line"></i> Performance Dashboard
+        </li>
+        <li class="nav-item" onclick="switchTab('pr', this)">
+          <i class="fa-solid fa-code-pull-request"></i> PR & Code Quality
+        </li>
+        <li class="nav-item" onclick="switchTab('tasks', this)">
+          <i class="fa-solid fa-list-check"></i> Tasks & Sprints
+        </li>
+        <li class="nav-item" onclick="switchTab('bugs', this)">
+          <i class="fa-solid fa-bug"></i> Bug Tracker
+        </li>
+      </ul>
     </div>
-    <div class="p-10 flex-1">
-        <h1 class="text-2xl font-bold mb-4">Developer Console</h1>
-        <div class="bg-slate-800 p-4 rounded max-w-sm">
-            <p>Main Cloud Server: <span class="text-emerald-400 font-bold">Online</span></p>
+
+    <button class="btn-logout" onclick="alert('Logging out...')">
+      <i class="fa-solid fa-right-from-bracket"></i> Logout
+    </button>
+  </aside>
+
+  <!-- Main Content Area -->
+  <main class="main-content">
+    
+    <!-- Top Header + Full Date & Sprint Controls -->
+    <div class="header-card">
+      <div>
+        <h1 class="welcome-title">Welcome Back, Developer!</h1>
+        <p class="subtitle">Here is your performance overview & sprint statistics</p>
+      </div>
+
+      <!-- Date, Month, Year & Sprint Filter Dropdowns -->
+      <div class="filter-group">
+        <!-- Date Selector -->
+        <select id="dateSelect" class="custom-select" onchange="updateDashboardData()">
+          <!-- JS Populate Dates 1 to 31 -->
+        </select>
+
+        <!-- Month Selector (All 12 Months) -->
+        <select id="monthSelect" class="custom-select" onchange="updateDashboardData()">
+          <option value="0">January</option>
+          <option value="1">February</option>
+          <option value="2">March</option>
+          <option value="3">April</option>
+          <option value="4">May</option>
+          <option value="5">June</option>
+          <option value="6" selected>July</option>
+          <option value="7">August</option>
+          <option value="8">September</option>
+          <option value="9">October</option>
+          <option value="10">November</option>
+          <option value="11">December</option>
+        </select>
+
+        <!-- Year Selector -->
+        <select id="yearSelect" class="custom-select" onchange="updateDashboardData()">
+          <option value="2024">2024</option>
+          <option value="2025">2025</option>
+          <option value="2026" selected>2026</option>
+        </select>
+
+        <!-- Sprint Selector -->
+        <select id="sprintSelect" class="custom-select" onchange="updateDashboardData()">
+          <option value="sprint14">Sprint #14</option>
+          <option value="sprint13">Sprint #13</option>
+          <option value="sprint12">Sprint #12</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- TAB 1: Performance Dashboard -->
+    <div id="tab-dashboard" class="tab-panel active">
+      <div class="metrics-grid">
+        <div class="metric-card card-commits">
+          <div class="metric-info">
+            <p>Total Commits</p>
+            <h2 id="metricCommits">128</h2>
+          </div>
+          <div class="metric-icon icon-blue">
+            <i class="fa-solid fa-code-commit"></i>
+          </div>
         </div>
+
+        <div class="metric-card card-prs">
+          <div class="metric-info">
+            <p>PRs Merged</p>
+            <h2 id="metricPRs">34</h2>
+          </div>
+          <div class="metric-icon icon-green">
+            <i class="fa-solid fa-code-merge"></i>
+          </div>
+        </div>
+
+        <div class="metric-card card-bugs">
+          <div class="metric-info">
+            <p>Bugs Resolved</p>
+            <h2 id="metricBugs">12</h2>
+          </div>
+          <div class="metric-icon icon-red">
+            <i class="fa-solid fa-bug"></i>
+          </div>
+        </div>
+
+        <div class="metric-card card-score">
+          <div class="metric-info">
+            <p>Productivity Score</p>
+            <h2 id="metricScore">94%</h2>
+          </div>
+          <div class="metric-icon icon-purple">
+            <i class="fa-solid fa-bolt"></i>
+          </div>
+        </div>
+      </div>
+
+      <div class="charts-grid">
+        <div class="card">
+          <div class="card-title-row">
+            <div class="card-title">
+              <i class="fa-solid fa-chart-line" style="color: var(--accent-blue);"></i> Activity Trend
+            </div>
+            <select id="chartViewSelect" class="custom-select" onchange="changeChartView(this.value)">
+              <option value="commits">Commits View</option>
+              <option value="prs">PRs View</option>
+            </select>
+          </div>
+          <div class="chart-container">
+            <canvas id="commitsChart"></canvas>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title-row">
+            <div class="card-title">
+              <i class="fa-solid fa-chart-column" style="color: #10b981;"></i> Tasks Distribution
+            </div>
+          </div>
+          <div class="chart-container">
+            <canvas id="tasksChart"></canvas>
+          </div>
+        </div>
+      </div>
     </div>
+
+    <!-- TAB 2: PR & Code Quality -->
+    <div id="tab-pr" class="tab-panel">
+      <div class="card">
+        <div class="card-title">
+          <i class="fa-solid fa-code-merge" style="color: var(--accent-blue);"></i> Recent Pull Requests & Reviews
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>PR ID</th>
+              <th>Branch / Title</th>
+              <th>Reviews</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>#1042</td>
+              <td>feature/auth-jwt-implementation</td>
+              <td>Approved (2)</td>
+              <td><span class="badge badge-green">Merged</span></td>
+            </tr>
+            <tr>
+              <td>#1039</td>
+              <td>fix/chart-animation-lag</td>
+              <td>Changes Requested</td>
+              <td><span class="badge badge-orange">In Review</span></td>
+            </tr>
+            <tr>
+              <td>#1035</td>
+              <td>refactor/api-response-handler</td>
+              <td>Approved (1)</td>
+              <td><span class="badge badge-green">Merged</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- TAB 3: Tasks & Sprints -->
+    <div id="tab-tasks" class="tab-panel">
+      <div class="card">
+        <div class="card-title">
+          <i class="fa-solid fa-list-check" style="color: var(--accent-blue);"></i> Current Sprint Progress
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Task Title</th>
+              <th>Assignee</th>
+              <th>Estimated Time</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Design Admin Dark Dashboard</td>
+              <td class="assignee-cell">You</td>
+              <td>6 Hours</td>
+              <td><span class="badge badge-green status-badge">Completed</span></td>
+              <td>
+                <button class="action-btn btn-assign" onclick="assignTask(this)">Assign to Me</button>
+                <button class="action-btn btn-edit" onclick="toggleStatus(this)">Edit Status</button>
+              </td>
+            </tr>
+            <tr>
+              <td>Integrate Chart.js Animations</td>
+              <td class="assignee-cell">Unassigned</td>
+              <td>3 Hours</td>
+              <td><span class="badge badge-orange status-badge">In Progress</span></td>
+              <td>
+                <button class="action-btn btn-assign" onclick="assignTask(this)">Assign to Me</button>
+                <button class="action-btn btn-edit" onclick="toggleStatus(this)">Edit Status</button>
+              </td>
+            </tr>
+            <tr>
+              <td>Setup Red Logout Logic</td>
+              <td class="assignee-cell">You</td>
+              <td>1 Hour</td>
+              <td><span class="badge badge-green status-badge">Completed</span></td>
+              <td>
+                <button class="action-btn btn-assign" onclick="assignTask(this)">Assign to Me</button>
+                <button class="action-btn btn-edit" onclick="toggleStatus(this)">Edit Status</button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- TAB 4: Bug Tracker -->
+    <div id="tab-bugs" class="tab-panel">
+      <div class="card">
+        <div class="card-title">
+          <i class="fa-solid fa-bug" style="color: #ef4444;"></i> Reported Bugs & Resolution Speed
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Bug ID</th>
+              <th>Issue Description</th>
+              <th>Severity</th>
+              <th>Resolution Time</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>BUG-401</td>
+              <td>Chart colors flickering on tab switch</td>
+              <td><span class="badge badge-red">High</span></td>
+              <td>1.5 Hours</td>
+            </tr>
+            <tr>
+              <td>BUG-388</td>
+              <td>Sidebar text alignment in mobile view</td>
+              <td><span class="badge badge-orange">Medium</span></td>
+              <td>3.0 Hours</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    // Tab Switcher
+    function switchTab(tabId, element) {
+      document.querySelectorAll('.tab-panel').forEach(panel => panel.classList.remove('active'));
+      document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+      
+      document.getElementById('tab-' + tabId).classList.add('active');
+      element.classList.add('active');
+    }
+
+    // Populate Date Options (1 - 31)
+    const dateSelect = document.getElementById('dateSelect');
+    for (let i = 1; i <= 31; i++) {
+      const opt = document.createElement('option');
+      opt.value = i;
+      opt.innerText = i < 10 ? '0' + i : i;
+      if (i === 28) opt.selected = true; // Default selected date
+      dateSelect.appendChild(opt);
+    }
+
+    // Chart Global Instances
+    let commitsChart, tasksChart;
+
+    // Helper function to seed numbers according to selected date/month/year
+    function generateDynamicData(date, month, year, sprint) {
+      const seed = (parseInt(date) * 3) + (parseInt(month) * 7) + (parseInt(year) % 100);
+      
+      const commits = 70 + (seed % 80);
+      const prs = 15 + (seed % 30);
+      const bugs = 5 + (seed % 15);
+      const score = (82 + (seed % 17)) + '%';
+
+      // Weekly trend generators
+      const trendCommits = [
+        (seed * 2) % 15 + 5,
+        (seed * 3) % 18 + 7,
+        (seed * 4) % 12 + 4,
+        (seed * 5) % 20 + 8,
+        (seed * 6) % 22 + 10,
+        (seed * 7) % 14 + 3,
+        (seed * 8) % 16 + 6
+      ];
+
+      const trendPRs = trendCommits.map(val => Math.max(1, Math.floor(val / 3)));
+      const tasks = [(seed % 12) + 10, (seed % 6) + 4, (seed % 4) + 2, (seed % 3) + 1];
+
+      return { commits, prs, bugs, score, trendCommits, trendPRs, tasks };
+    }
+
+    // Initialize Charts on Load
+    window.addEventListener('DOMContentLoaded', () => {
+      const ctx1 = document.getElementById('commitsChart').getContext('2d');
+      const gradientBlue = ctx1.createLinearGradient(0, 0, 0, 280);
+      gradientBlue.addColorStop(0, 'rgba(59, 130, 246, 0.4)');
+      gradientBlue.addColorStop(1, 'rgba(59, 130, 246, 0.0)');
+
+      const initialData = generateDynamicData(28, 6, 2026, 'sprint14');
+
+      commitsChart = new Chart(ctx1, {
+        type: 'line',
+        data: {
+          labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+          datasets: [{
+            label: 'Commits',
+            data: initialData.trendCommits,
+            borderColor: '#3b82f6',
+            borderWidth: 3,
+            backgroundColor: gradientBlue,
+            fill: true,
+            tension: 0.4,
+            pointBackgroundColor: '#06b6d4',
+            pointBorderColor: '#fff',
+            pointHoverRadius: 7
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { ticks: { color: '#9ca3af' }, grid: { display: false } },
+            y: { ticks: { color: '#9ca3af' }, grid: { color: 'rgba(255, 255, 255, 0.05)' } }
+          }
+        }
+      });
+
+      const ctx2 = document.getElementById('tasksChart').getContext('2d');
+      tasksChart = new Chart(ctx2, {
+        type: 'bar',
+        data: {
+          labels: ['Completed', 'In Progress', 'In Review', 'To Do'],
+          datasets: [{
+            data: initialData.tasks,
+            backgroundColor: ['#10b981', '#f59e0b', '#3b82f6', '#ef4444'],
+            borderRadius: 8,
+            borderSkipped: false
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { ticks: { color: '#9ca3af' }, grid: { display: false } },
+            y: { ticks: { color: '#9ca3af' }, grid: { color: 'rgba(255, 255, 255, 0.05)' } }
+          }
+        }
+      });
+    });
+
+    // Main Update Handler - Triggered on any date/month/year/sprint change
+    function updateDashboardData() {
+      const selectedDate = document.getElementById('dateSelect').value;
+      const selectedMonth = document.getElementById('monthSelect').value;
+      const selectedYear = document.getElementById('yearSelect').value;
+      const selectedSprint = document.getElementById('sprintSelect').value;
+
+      const dynamicData = generateDynamicData(selectedDate, selectedMonth, selectedYear, selectedSprint);
+
+      // Update Card Labels
+      document.getElementById('metricCommits').innerText = dynamicData.commits;
+      document.getElementById('metricPRs').innerText = dynamicData.prs;
+      document.getElementById('metricBugs').innerText = dynamicData.bugs;
+      document.getElementById('metricScore').innerText = dynamicData.score;
+
+      // Update Chart Data with transition
+      const viewType = document.getElementById('chartViewSelect').value;
+      commitsChart.data.datasets[0].data = (viewType === 'prs') ? dynamicData.trendPRs : dynamicData.trendCommits;
+      commitsChart.update();
+
+      tasksChart.data.datasets[0].data = dynamicData.tasks;
+      tasksChart.update();
+    }
+
+    // Toggle View Type (Commits vs PRs)
+    function changeChartView(viewType) {
+      const selectedDate = document.getElementById('dateSelect').value;
+      const selectedMonth = document.getElementById('monthSelect').value;
+      const selectedYear = document.getElementById('yearSelect').value;
+      const selectedSprint = document.getElementById('sprintSelect').value;
+
+      const dynamicData = generateDynamicData(selectedDate, selectedMonth, selectedYear, selectedSprint);
+
+      if (viewType === 'prs') {
+        commitsChart.data.datasets[0].label = 'PRs';
+        commitsChart.data.datasets[0].data = dynamicData.trendPRs;
+        commitsChart.data.datasets[0].borderColor = '#10b981';
+      } else {
+        commitsChart.data.datasets[0].label = 'Commits';
+        commitsChart.data.datasets[0].data = dynamicData.trendCommits;
+        commitsChart.data.datasets[0].borderColor = '#3b82f6';
+      }
+      commitsChart.update();
+    }
+
+    // Task Actions
+    function assignTask(btn) {
+      const row = btn.closest('tr');
+      row.querySelector('.assignee-cell').innerText = 'You';
+      btn.innerText = 'Assigned';
+      btn.style.opacity = '0.5';
+      btn.style.pointerEvents = 'none';
+    }
+
+    function toggleStatus(btn) {
+      const row = btn.closest('tr');
+      const statusBadge = row.querySelector('.status-badge');
+      if (statusBadge.classList.contains('badge-orange')) {
+        statusBadge.className = 'badge badge-green status-badge';
+        statusBadge.innerText = 'Completed';
+      } else {
+        statusBadge.className = 'badge badge-orange status-badge';
+        statusBadge.innerText = 'In Progress';
+      }
+    }
+  </script>
 </body>
 </html>
